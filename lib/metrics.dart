@@ -78,17 +78,18 @@ class EvaluationRow {
     if (expected.expected != 'math') {
       return normalizeSpaces(result.text) == normalizeSpaces(expected.text);
     }
+    final reading = normalizeSpaces(result.text);
+    if ([expected.latex, expected.text].any(
+      (reference) =>
+          reference.isNotEmpty && reading == normalizeSpaces(reference),
+    )) {
+      return true;
+    }
     final canonical = mathStructure(expected.latex);
     final observed = mathStructure(result.text);
-    if (canonical != null && observed != null) {
-      return jsonEncode(canonical) == jsonEncode(observed);
-    }
-    // Retain literal agreement for syntax outside the parser's grammar.
-    return [expected.latex, expected.text].any(
-      (reference) =>
-          reference.isNotEmpty &&
-          normalizeSpaces(result.text) == normalizeSpaces(reference),
-    );
+    return canonical != null &&
+        observed != null &&
+        jsonEncode(canonical) == jsonEncode(observed);
   }
 
   bool? _match(int limit, {bool structural = false}) => scored
@@ -194,6 +195,7 @@ class EvaluationRow {
           'formato': (candidate.format ?? format).name,
           'puntuacion_motor': candidate.confidence,
           'latencia_ms': candidate.latencyMs,
+          'fases_ms': candidate.timingsMs,
           'tokens': candidate.tokenIds,
         },
     ],

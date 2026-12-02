@@ -26,7 +26,9 @@ class TrocrRunner extends ModelRunner {
     List<Stroke> strokes, {
     String language = 'en-US',
   }) async {
+    final timings = <String, double>{};
     if (_encoder == null || _decoder == null) {
+      final load = Stopwatch()..start();
       final paths = await requireFiles();
       _tokenizer = await ByteLevelTokenizer.load(paths.tokenizer);
       _generation =
@@ -40,6 +42,7 @@ class TrocrRunner extends ModelRunner {
       try {
         _decoder = await OnnxSession.open(paths.decoder);
         _encoder = encoder;
+        timings['carga'] = load.elapsedMicroseconds / 1000;
       } catch (_) {
         await encoder.close();
         rethrow;
@@ -61,7 +64,7 @@ class TrocrRunner extends ModelRunner {
     }
 
     final watch = Stopwatch()..start();
-    final pixels = await imageTensor(strokes, pp: false);
+    final pixels = await imageTensor(strokes, pp: false, timingsMs: timings);
     final input = await OnnxTensor.create(pixels, 'float32', [
       1,
       3,
@@ -69,7 +72,9 @@ class TrocrRunner extends ModelRunner {
       imageSide,
     ]);
     try {
+      final encoderWatch = Stopwatch()..start();
       final features = await encoder.run({'pixel_values': input});
+      timings['encoder'] = encoderWatch.elapsedMicroseconds / 1000;
       try {
         final hidden = features['last_hidden_state'];
         if (hidden == null ||
@@ -83,22 +88,27 @@ class TrocrRunner extends ModelRunner {
         final start = generation['decoder_start_token_id'] as int;
         final eos = generation['eos_token_id'] as int;
         final ids = <int>[start];
+        final decoderWatch = Stopwatch()..start();
         for (var step = 0; step < 128; step++) {
           final next = await _nextToken(decoder, hidden, ids);
           ids.add(next);
           if (next == eos) {
+            timings['decoder'] = decoderWatch.elapsedMicroseconds / 1000;
+            final textWatch = Stopwatch()..start();
             final text = tokenizer.decodeGeneration(
               ids,
               eos: eos,
               leadingToken: start,
               generatedBos: generation['bos_token_id'] as int?,
             );
+            timings['decodificacion'] = textWatch.elapsedMicroseconds / 1000;
             return [
               ModelResult(
                 text,
                 null,
                 watch.elapsedMilliseconds,
                 tokenIds: List.unmodifiable(ids),
+                timingsMs: Map.unmodifiable(timings),
               ),
             ];
           }

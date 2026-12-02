@@ -88,6 +88,7 @@ class MlKitRunner extends ModelRunner {
           },
         ) ??
         const [];
+    watch.stop();
     final elapsed = watch.elapsedMilliseconds;
     return candidates
         .cast<Map>()
@@ -96,6 +97,7 @@ class MlKitRunner extends ModelRunner {
             entry['text'] as String,
             (entry['score'] as num?)?.toDouble(),
             elapsed,
+            timingsMs: {'clasificacion': watch.elapsedMicroseconds / 1000},
           ),
         )
         .toList();

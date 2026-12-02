@@ -10,10 +10,12 @@ class ModelResult {
     this.source,
     this.format,
     this.tokenIds,
+    this.timingsMs = const {},
   });
   final String? source;
   final OutputFormat? format;
   final List<int>? tokenIds;
+  final Map<String, double> timingsMs;
 
   ModelResult fromRunner(ModelRunner runner) => ModelResult(
     text,
@@ -22,6 +24,7 @@ class ModelResult {
     source: runner.name,
     format: runner.format,
     tokenIds: tokenIds,
+    timingsMs: timingsMs,
   );
   final String text;
   final double? confidence;

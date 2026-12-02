@@ -128,8 +128,12 @@ double normalizePpPixel(int pixel) => (pixel / 255 - 0.7931) / 0.1738;
 Future<Float32List> imageTensor(
   List<Stroke> strokes, {
   required bool pp,
+  Map<String, double>? timingsMs,
 }) async {
+  final watch = Stopwatch()..start();
   final image = await renderInk(strokes);
+  timingsMs?['rasterizacion'] = watch.elapsedMicroseconds / 1000;
+  watch.reset();
   try {
     final rgba = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
     const pixels = imageSide * imageSide;
@@ -145,6 +149,7 @@ Future<Float32List> imageTensor(
         values[i + 2 * pixels] = value;
       }
     }
+    timingsMs?['preprocesamiento'] = watch.elapsedMicroseconds / 1000;
     return values;
   } finally {
     image.dispose();

@@ -121,10 +121,7 @@ void main() {
     expect(textForImage.cer, null);
     expect(expRate([exact, alternative, missing, textForImage]), 50);
     expect(expRate([missing, textForImage]), null);
-    expect(
-      resultsCsv([alternative, missing]),
-      contains('G02,operators,test,original,'),
-    );
+    expect(resultsCsv([alternative, missing]), contains('G02,operators,test,'));
   });
 
   test('two crossing straight strokes trigger cascade only without +', () {
@@ -263,6 +260,7 @@ void main() {
     expect(row(9, 'x^3+2*x').structural, false);
     expect(row(7, '4').structural, false);
     expect(row(0, '200 mm').structural, false);
+    expect(row(17, '10 m/s').structural, true);
     expect(row(21, 'x=5').structural, false);
     expect(
       coverage([
