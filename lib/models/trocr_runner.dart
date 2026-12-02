@@ -1,4 +1,7 @@
+import 'dart:convert';
 import 'dart:typed_data';
+
+import 'package:flutter/services.dart';
 
 import '../ink.dart';
 import 'model_runner.dart';
@@ -11,6 +14,7 @@ class TrocrRunner extends ModelRunner {
   requireFiles;
   OnnxSession? _encoder, _decoder;
   ByteLevelTokenizer? _tokenizer;
+  Map<String, dynamic>? _generation;
 
   @override
   String get name => 'TrOCR';
@@ -22,12 +26,28 @@ class TrocrRunner extends ModelRunner {
     List<Stroke> strokes, {
     String language = 'en-US',
   }) async {
-    final paths = await requireFiles();
-    final tokenizer = _tokenizer ??= await ByteLevelTokenizer.load(
-      paths.tokenizer,
-    );
-    final encoder = _encoder ??= await OnnxSession.open(paths.encoder);
-    final decoder = _decoder ??= await OnnxSession.open(paths.decoder);
+    if (_encoder == null || _decoder == null) {
+      final paths = await requireFiles();
+      _tokenizer = await ByteLevelTokenizer.load(paths.tokenizer);
+      _generation =
+          jsonDecode(
+                await rootBundle.loadString(
+                  'assets/trocr-generation-config.json',
+                ),
+              )
+              as Map<String, dynamic>;
+      final encoder = await OnnxSession.open(paths.encoder);
+      try {
+        _decoder = await OnnxSession.open(paths.decoder);
+        _encoder = encoder;
+      } catch (_) {
+        await encoder.close();
+        rethrow;
+      }
+    }
+    final encoder = _encoder!;
+    final decoder = _decoder!;
+    final tokenizer = _tokenizer!;
     if (encoder.inputs.length != 1 ||
         encoder.inputs.single != 'pixel_values' ||
         decoder.inputs.length != 2 ||
@@ -52,20 +72,42 @@ class TrocrRunner extends ModelRunner {
       final features = await encoder.run({'pixel_values': input});
       try {
         final hidden = features['last_hidden_state'];
-        if (hidden == null) {
-          throw const FormatException('Falta last_hidden_state en el encoder.');
+        if (hidden == null ||
+            hidden.type != 'float32' ||
+            hidden.shape.join(',') != '1,577,768') {
+          throw const FormatException(
+            'Se esperaba last_hidden_state float32 [1,577,768].',
+          );
         }
-        // The checkpoint generation_config.json starts with EOS, then generates until EOS.
-        final ids = <int>[2];
+        final generation = _generation!;
+        final start = generation['decoder_start_token_id'] as int;
+        final eos = generation['eos_token_id'] as int;
+        final ids = <int>[start];
         for (var step = 0; step < 128; step++) {
           final next = await _nextToken(decoder, hidden, ids);
-          if (next == 2) {
-            final text = tokenizer.decode(ids.skip(1));
-            return [ModelResult(text, null, watch.elapsedMilliseconds)];
-          }
           ids.add(next);
+          if (next == eos) {
+            final text = tokenizer.decodeGeneration(
+              ids,
+              eos: eos,
+              leadingToken: start,
+              generatedBos: generation['bos_token_id'] as int?,
+            );
+            return [
+              ModelResult(
+                text,
+                null,
+                watch.elapsedMilliseconds,
+                tokenIds: List.unmodifiable(ids),
+              ),
+            ];
+          }
         }
-        throw const FormatException('TrOCR alcanzó 128 tokens sin finalizar.');
+        throw GenerationFailure(
+          'Secuencia incompleta',
+          'TrOCR alcanzó 128 pasos sin EOS.',
+          ids,
+        );
       } finally {
         await releaseTensors(features);
       }
@@ -92,15 +134,29 @@ class TrocrRunner extends ModelRunner {
         final logits = outputs['logits'];
         if (logits == null ||
             logits.shape.length != 3 ||
-            logits.shape.last < 1) {
+            logits.type != 'float32' ||
+            logits.shape.first != 1 ||
+            logits.shape[1] != ids.length ||
+            logits.shape.last != 50265) {
           throw const FormatException(
             'El decoder TrOCR debe devolver logits [1, secuencia, vocabulario].',
           );
         }
         final values = await logits.data();
+        if (values.length != ids.length * logits.shape.last) {
+          throw const FormatException('Longitud de logits inconsistente.');
+        }
         final start = values.length - logits.shape.last;
         var best = start;
+        if (!values[start].isFinite) {
+          throw const FormatException('El decoder devolvió logits no finitos.');
+        }
         for (var i = start + 1; i < values.length; i++) {
+          if (!values[i].isFinite) {
+            throw const FormatException(
+              'El decoder devolvió logits no finitos.',
+            );
+          }
           if (values[i] > values[best]) best = i;
         }
         return best - start;
@@ -119,6 +175,7 @@ class TrocrRunner extends ModelRunner {
     _encoder = null;
     _decoder = null;
     _tokenizer = null;
+    _generation = null;
     try {
       await decoder?.close();
     } finally {

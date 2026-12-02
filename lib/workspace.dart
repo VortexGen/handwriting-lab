@@ -14,9 +14,9 @@ enum ModelBundle {
     'tokenizer.json': 1389396,
   }),
   trocr('TrOCR', 'trocr', String.fromEnvironment('TROCR_MODEL_DIR'), {
-    'encoder_model.onnx': null,
-    'decoder_model.onnx': null,
-    'tokenizer.json': null,
+    'encoder_model.onnx': 344426599,
+    'decoder_model.onnx': 1195478750,
+    'tokenizer.json': 3558797,
   });
 
   const ModelBundle(this.label, this.folder, this.externalDir, this.files);
@@ -40,6 +40,7 @@ enum ModelBundle {
         throw ModelUnavailable('Modelo no instalado: falta $name en $label.');
       }
       await _verifySize(file, name);
+      await _verifyDigest(file, name);
       paths[name] = file.path;
     }
     return paths;
@@ -55,6 +56,26 @@ enum ModelBundle {
     }
   }
 
+  static const trocrRevision = 'cdc13b093c439bb894fd11d8bbd8d237ed16a257';
+  static const trocrHashes = {
+    'encoder_model.onnx':
+        'c254c606233a8cb5523ffb16eb92074713b79c9b52e77d1579cdcfaef172927e',
+    'decoder_model.onnx':
+        '697461342091573d56e8dd0d3414e52e01549a44a10801176efbc6e27b56f630',
+    'tokenizer.json':
+        '1b9891adc13a70625d69e21a0e958ca2ef7ff88a893e617ba150f5209999fb64',
+  };
+
+  Future<void> _verifyDigest(File file, String name) async {
+    final expected = this == trocr ? trocrHashes[name] : null;
+    final prefix = this == pp && name == 'model.onnx' ? 'b44b1112' : null;
+    if (expected == null && prefix == null) return;
+    final hash = (await sha256.bind(file.openRead()).first).toString();
+    if (expected != null ? hash != expected : !hash.startsWith(prefix!)) {
+      throw FormatException('SHA-256 inesperado para $name: $hash.');
+    }
+  }
+
   Future<void> install(String name, String source) async {
     if (!files.containsKey(name)) throw ArgumentError.value(name, 'name');
     final dir = await _directory();
@@ -64,12 +85,7 @@ enum ModelBundle {
     final staged = File('${dir.path}/$name.partial');
     try {
       await incoming.copy(staged.path);
-      if (this == pp && name == 'model.onnx') {
-        final digest = await sha256.bind(staged.openRead()).first;
-        if (!digest.toString().startsWith('b44b1112')) {
-          throw FormatException('SHA-256 inesperado para PP: $digest.');
-        }
-      }
+      await _verifyDigest(staged, name);
       await staged.rename('${dir.path}/$name');
     } finally {
       if (await staged.exists()) await staged.delete();

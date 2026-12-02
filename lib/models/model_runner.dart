@@ -3,7 +3,26 @@ import '../ink.dart';
 enum OutputFormat { text, latex }
 
 class ModelResult {
-  const ModelResult(this.text, this.confidence, this.latencyMs);
+  const ModelResult(
+    this.text,
+    this.confidence,
+    this.latencyMs, {
+    this.source,
+    this.format,
+    this.tokenIds,
+  });
+  final String? source;
+  final OutputFormat? format;
+  final List<int>? tokenIds;
+
+  ModelResult fromRunner(ModelRunner runner) => ModelResult(
+    text,
+    confidence,
+    latencyMs,
+    source: runner.name,
+    format: runner.format,
+    tokenIds: tokenIds,
+  );
   final String text;
   final double? confidence;
   final int latencyMs;
@@ -25,3 +44,18 @@ abstract class ModelRunner {
   });
   Future<void> close() async {}
 }
+
+class GenerationFailure extends FormatException {
+  GenerationFailure(this.status, String message, Iterable<int> ids)
+    : ids = List.unmodifiable(ids),
+      super(message);
+  final String status;
+  final List<int> ids;
+}
+
+String recognitionStatus(Object error) => switch (error) {
+  GenerationFailure() => error.status,
+  ModelUnavailable() || UnimplementedError() => 'No disponible',
+  FormatException() => 'Salida inválida',
+  _ => 'Error',
+};

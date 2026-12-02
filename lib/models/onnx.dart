@@ -61,6 +61,27 @@ class OnnxSession {
     }
   }
 
+  Future<void> verifyInput(String name, String type, List<int> shape) async {
+    final metadata = await _ort.invokeListMethod<Object>('getInputInfo', {
+      'sessionId': id,
+    });
+    final input = metadata
+        ?.cast<Map>()
+        .where((entry) => entry['name'] == name)
+        .firstOrNull;
+    final expected = (input?['shape'] as List?)?.cast<int>();
+    if (input?['type'] != type ||
+        expected == null ||
+        expected.length != shape.length ||
+        expected.indexed.any(
+          (entry) => entry.$2 >= 0 && entry.$2 != shape[entry.$1],
+        )) {
+      throw FormatException(
+        'ONNX $name no acepta $type $shape. Firma real: $metadata.',
+      );
+    }
+  }
+
   Future<Map<String, OnnxTensor>> run(Map<String, OnnxTensor> values) async {
     final result = (await _ort.invokeMapMethod<String, Object?>(
       'runInference',
@@ -73,13 +94,13 @@ class OnnxSession {
       },
     ))!;
     final tensors = <String, OnnxTensor>{};
+    String? invalidOutput;
     try {
       for (final entry in result.entries) {
         final value = entry.value as List;
         if (value.length != 3) {
-          throw FormatException(
-            'Salida ONNX no tensorial: ${entry.key}: $value',
-          );
+          invalidOutput = 'Salida ONNX no tensorial: ${entry.key}: $value';
+          continue;
         }
         tensors[entry.key] = OnnxTensor(
           value[0] as String,
@@ -87,6 +108,7 @@ class OnnxSession {
           (value[2] as List).cast<int>(),
         );
       }
+      if (invalidOutput != null) throw FormatException(invalidOutput);
       return tensors;
     } catch (_) {
       await releaseTensors(tensors);

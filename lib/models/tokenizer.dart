@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'model_runner.dart';
+
 class ByteLevelTokenizer {
   ByteLevelTokenizer._(this._tokens, this._special);
 
@@ -44,23 +46,74 @@ class ByteLevelTokenizer {
     return map;
   }
 
+  int specialId(String token) => _special.firstWhere(
+    (id) => _tokens[id] == token,
+    orElse: () => throw FormatException('Falta el token especial $token.'),
+  );
+
   String decode(Iterable<int> ids) {
     final bytes = <int>[];
     for (final id in ids) {
-      if (_special.contains(id)) continue;
       final token = _tokens[id];
-      if (token == null) {
+      if (token == null || token == '<unk>') {
         throw FormatException('Id desconocido en tokenizer: $id.');
       }
-      for (final rune in token.runes) {
-        final byte = _bytes[rune];
-        if (byte == null) {
-          bytes.addAll(utf8.encode(String.fromCharCode(rune)));
-        } else {
-          bytes.add(byte);
-        }
+      if (_special.contains(id)) continue;
+      final mapped = token.runes.map((rune) => _bytes[rune]).toList();
+      // Hugging Face ByteLevel falls back to raw bytes for the entire token.
+      bytes.addAll(
+        mapped.contains(null) ? utf8.encode(token) : mapped.cast<int>(),
+      );
+    }
+    return utf8.decode(bytes);
+  }
+
+  String decodeGeneration(
+    List<int> ids, {
+    required int eos,
+    int? leadingToken,
+    int? pad,
+    int? generatedBos,
+  }) {
+    var start = leadingToken != null && ids.firstOrNull == leadingToken ? 1 : 0;
+    if (generatedBos != null &&
+        start < ids.length &&
+        ids[start] == generatedBos) {
+      start++;
+    }
+    final end = ids.indexOf(eos, start);
+    if (end == -1) {
+      throw GenerationFailure('Secuencia incompleta', 'Falta EOS ($eos).', ids);
+    }
+    final content = ids.sublist(start, end);
+    if (content.any(_special.contains) ||
+        ids.skip(end + 1).any((id) => id != pad && id != eos)) {
+      throw GenerationFailure(
+        'Salida inválida',
+        'Tokens especiales fuera de posición.',
+        ids,
+      );
+    }
+    try {
+      final text = decode(content);
+      if (text.trim().isEmpty || _hasRepetition(content)) {
+        throw const FormatException('Generación vacía o repetitiva.');
+      }
+      return text;
+    } on FormatException catch (error) {
+      throw GenerationFailure('Salida inválida', error.message, ids);
+    }
+  }
+
+  bool _hasRepetition(List<int> ids) {
+    // Catch sustained periodic output even when a short prefix is meaningful.
+    for (var width = 1; width <= 8; width++) {
+      var repetitions = 0;
+      for (var i = width; i < ids.length; i++) {
+        repetitions = ids[i] == ids[i - width] ? repetitions + 1 : 0;
+        if (repetitions >= width * 31) return true;
       }
     }
-    return utf8.decode(bytes, allowMalformed: true);
+    return false;
   }
 }

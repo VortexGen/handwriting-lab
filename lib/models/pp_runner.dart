@@ -19,18 +19,30 @@ class PpRunner extends ModelRunner {
     List<Stroke> strokes, {
     String language = 'en-US',
   }) async {
-    final files = await requireFiles();
-    final tokenizer = _tokenizer ??= await ByteLevelTokenizer.load(
-      files.tokenizer,
-    );
-    final session = _session ??= await OnnxSession.open(files.weights);
-    if (session.inputs.length != 1 || session.outputs.length != 1) {
-      throw FormatException(
-        'Se esperaba un tensor de imagen y una salida de ids. '
-        'Entradas: ${session.inputs}. Salidas: ${session.outputs}.',
-      );
+    if (_session == null) {
+      final files = await requireFiles();
+      _tokenizer = await ByteLevelTokenizer.load(files.tokenizer);
+      final session = await OnnxSession.open(files.weights);
+      try {
+        if (session.inputs.length != 1 || session.outputs.length != 1) {
+          throw FormatException(
+            'Firma PP incompatible: ${session.inputs} → ${session.outputs}.',
+          );
+        }
+        await session.verifyInput(session.inputs.single, 'float32', [
+          1,
+          1,
+          imageSide,
+          imageSide,
+        ]);
+        _session = session;
+      } catch (_) {
+        await session.close();
+        rethrow;
+      }
     }
-
+    final session = _session!;
+    final tokenizer = _tokenizer!;
     final watch = Stopwatch()..start();
     final pixels = await imageTensor(strokes, pp: true);
     final input = await OnnxTensor.create(pixels, 'float32', [
@@ -50,8 +62,21 @@ class PpRunner extends ModelRunner {
             'Salida PP inválida: ${ids.type} ${ids.shape}.',
           );
         }
-        final decoded = tokenizer.decode((await ids.data()).cast<int>());
-        return [ModelResult(decoded, null, watch.elapsedMilliseconds)];
+        final tokens = List<int>.unmodifiable((await ids.data()).cast<int>());
+        final decoded = tokenizer.decodeGeneration(
+          tokens,
+          eos: tokenizer.specialId('</s>'),
+          leadingToken: tokenizer.specialId('<s>'),
+          pad: tokenizer.specialId('<pad>'),
+        );
+        return [
+          ModelResult(
+            decoded,
+            null,
+            watch.elapsedMilliseconds,
+            tokenIds: tokens,
+          ),
+        ];
       } finally {
         await releaseTensors(outputs);
       }
