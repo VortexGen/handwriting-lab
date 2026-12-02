@@ -1,0 +1,1008 @@
+{
+  "scope": "PP alternative export, same synthetic Flutter raster, first inference failure or three consecutive runs",
+  "alternative": {
+    "upstream": "PaddlePaddle/PP-FormulaNet-S@0572450e501be9eb1b1cdb7e00fccf4b22fab4df",
+    "paddle2onnx": "2.1.0",
+    "paddlepaddle": "3.3.1",
+    "optimization": "None",
+    "paddle_graph_sha256": "2c8fc31a94d461a7325fe06e8cbaa5db6c5658c490f74d3d6116defe8c859d6f",
+    "paddle_weights_sha256": "b6392296d16e2a9f414c0a751d7ccbd1bd9d8272b68aab72df1d3875f35a7489",
+    "historical_onnx_sha256": "b44b1112caaa45609cc1b2abdb495b976e846cf20ec65306ccbb64a05bf7b18d"
+  },
+  "failure_node": {
+    "path": "Loop.0/body/If.3/else_branch/Identity.669",
+    "input": "p2o.pd_op.full.17.0",
+    "output": "p2o.yield.5",
+    "declared_type": "tensor(float)",
+    "declared_shape": [],
+    "runtime_shape": [
+      1
+    ],
+    "parent_output": "p2o.sub_block.pd_op.if.3.0"
+  },
+  "runs": {
+    "paddle-reference": {
+      "paddle": "3.3.1",
+      "input": "x",
+      "load_ms": 654.394861000128,
+      "runs": [
+        {
+          "repeat": 1,
+          "output": "fetch_name_0",
+          "dtype": "int64",
+          "shape": [
+            1,
+            9
+          ],
+          "tokens": [
+            0,
+            0,
+            0,
+            114,
+            243,
+            33,
+            243,
+            114,
+            2
+          ],
+          "duration_ms": 819.5987839999361,
+          "text": "| + |"
+        },
+        {
+          "repeat": 2,
+          "output": "fetch_name_0",
+          "dtype": "int64",
+          "shape": [
+            1,
+            9
+          ],
+          "tokens": [
+            0,
+            0,
+            0,
+            114,
+            243,
+            33,
+            243,
+            114,
+            2
+          ],
+          "duration_ms": 520.4633640000793,
+          "text": "| + |"
+        },
+        {
+          "repeat": 3,
+          "output": "fetch_name_0",
+          "dtype": "int64",
+          "shape": [
+            1,
+            9
+          ],
+          "tokens": [
+            0,
+            0,
+            0,
+            114,
+            243,
+            33,
+            243,
+            114,
+            2
+          ],
+          "duration_ms": 418.7391719999596,
+          "text": "| + |"
+        }
+      ],
+      "tensor_sha256": "be0fdc29c09ab0f75b93a5a1184020c6f9e4a5b14b6e2563f5e9604dfade5763"
+    },
+    "ort-1.28-official-input": {
+      "runtime": "1.28.0",
+      "backend": "CPUExecutionProvider",
+      "profile": "pp-onnx",
+      "threads": 2,
+      "image_sha256": "214234ac7ec0db6d69d66da100cbd1127e3237a0a2830d9e3b7eaaeb2ecb8bca",
+      "input": {
+        "shape": [
+          1,
+          1,
+          384,
+          384
+        ],
+        "dtype": "float32",
+        "min": -4.563291072845459,
+        "max": 1.1904487609863281,
+        "mean": -1.5056945085525513,
+        "std": 2.856126546859741,
+        "histogram": [
+          67603,
+          60,
+          520,
+          380,
+          148,
+          24,
+          19,
+          16,
+          14,
+          21,
+          13,
+          15,
+          16,
+          13,
+          18,
+          4,
+          17,
+          13,
+          19,
+          477,
+          8,
+          14,
+          125,
+          125,
+          23,
+          19,
+          20,
+          145,
+          157,
+          43,
+          519,
+          76848
+        ],
+        "bin_edges": [
+          -4.563291072845459,
+          -4.383486747741699,
+          -4.2036824226379395,
+          -4.02387809753418,
+          -3.844073534011841,
+          -3.664269208908081,
+          -3.4844648838043213,
+          -3.3046603202819824,
+          -3.1248559951782227,
+          -2.945051670074463,
+          -2.765247344970703,
+          -2.5854430198669434,
+          -2.4056386947631836,
+          -2.225834369659424,
+          -2.046029806137085,
+          -1.8662254810333252,
+          -1.6864211559295654,
+          -1.5066168308258057,
+          -1.326812505722046,
+          -1.147007942199707,
+          -0.9672036170959473,
+          -0.7873992919921875,
+          -0.6075949668884277,
+          -0.42779064178466797,
+          -0.2479863166809082,
+          -0.06818199157714844,
+          0.11162233352661133,
+          0.2914271354675293,
+          0.47123146057128906,
+          0.6510357856750488,
+          0.8308401107788086,
+          1.0106444358825684,
+          1.1904487609863281
+        ]
+      },
+      "models": [
+        {
+          "file": "model.onnx",
+          "bytes": 308743097,
+          "sha256": "6d24333f86478d765fe6fa6fc3bd8061c52044433aafda18399f49cde3fe4d6a",
+          "onnx": "1.17.0",
+          "ir": 8,
+          "opsets": {
+            "ai.onnx": 18
+          },
+          "producer": "",
+          "producer_version": "",
+          "inputs": {
+            "x": "FLOAT, DynamicDimension.0x1x384x384"
+          },
+          "outputs": {
+            "fetch_name_0": "INT64, DynamicDimension.1xDynamicDimension.2"
+          },
+          "control_flow": [
+            {
+              "name": "Loop.0",
+              "op": "Loop",
+              "inputs": [
+                "",
+                "p2o.pd_op.logical_and.0.0",
+                "p2o.pd_op.full.26.0",
+                "p2o.pd_op.arange.0.0",
+                "p2o.pd_op.scale.0.0",
+                "p2o.pd_op.full.17.0",
+                "Identity.149",
+                "p2o.pd_op.full_with_tensor.2.0",
+                "Identity.151",
+                "Identity.153",
+                "Identity.155",
+                "p2o.pd_op.full_with_tensor.3.0",
+                "Identity.157",
+                "Identity.159",
+                "Identity.161",
+                "p2o.pd_op.full_with_tensor.1.0",
+                "p2o.pd_op.full.28.0",
+                "p2o.pd_op.full.29.0",
+                "p2o.pd_op.full.30.0",
+                "p2o.pd_op.full.31.0",
+                "p2o.pd_op.full.32.0",
+                "p2o.pd_op.full.33.0",
+                "p2o.pd_op.full.34.0",
+                "p2o.pd_op.full.35.0",
+                "p2o.pd_op.full.36.0",
+                "p2o.pd_op.full.37.0",
+                "p2o.pd_op.full.38.0",
+                "p2o.pd_op.full.39.0",
+                "p2o.pd_op.full.40.0",
+                "p2o.pd_op.full.41.0",
+                "p2o.pd_op.full.42.0"
+              ],
+              "outputs": [
+                "p2o.pd_op.while.0.0",
+                "p2o.pd_op.while.0.1",
+                "p2o.pd_op.while.0.2",
+                "p2o.pd_op.while.0.3",
+                "fetch_name_0",
+                "p2o.pd_op.while.0.5",
+                "p2o.pd_op.while.0.6",
+                "p2o.pd_op.while.0.7",
+                "p2o.pd_op.while.0.8",
+                "p2o.pd_op.while.0.9",
+                "p2o.pd_op.while.0.10",
+                "p2o.pd_op.while.0.11",
+                "p2o.pd_op.while.0.12",
+                "p2o.pd_op.while.0.13",
+                "p2o.pd_op.while.0.14",
+                "p2o.pd_op.while.0.15",
+                "p2o.pd_op.while.0.16",
+                "p2o.pd_op.while.0.17",
+                "p2o.pd_op.while.0.18",
+                "p2o.pd_op.while.0.19",
+                "p2o.pd_op.while.0.20",
+                "p2o.pd_op.while.0.21",
+                "p2o.pd_op.while.0.22",
+                "p2o.pd_op.while.0.23",
+                "p2o.pd_op.while.0.24",
+                "p2o.pd_op.while.0.25",
+                "p2o.pd_op.while.0.26",
+                "p2o.pd_op.while.0.27",
+                "p2o.pd_op.while.0.28"
+              ]
+            }
+          ]
+        }
+      ],
+      "runs": [],
+      "error": "Traceback (most recent call last):\n  File \"<repo>/tools/reference.py\", line 181, in main\n    outputs = runtime.run(None, {input_name: tensor})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 326, in run\n    return self._sess.run(output_names, input_feed, run_options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nonnxruntime.capi.onnxruntime_pybind11_state.InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Non-zero status code returned while running Loop node. Name:'Loop.0' Status Message: Non-zero status code returned while running If node. Name:'If.3' Status Message: Non-zero status code returned while running Identity node. Name:'Identity.669' Status Message: /onnxruntime_src/onnxruntime/core/framework/op_kernel.cc:83 virtual OrtValue* onnxruntime::OpKernelContext::OutputMLValue(int, const onnxruntime::TensorShape&) [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : The output OrtValue provided for output 'p2o.yield.5' of node 'Identity.669' (Identity) has shape {} but the computed output shape for this run is {1}. When calling Run() with pre-allocated output OrtValues on a model with dynamic output shapes, either supply unallocated output OrtValues or ensure the pre-allocated shapes match the expected output shapes for each run.\n\n",
+      "host_peak_rss_kib_linux": 807376
+    },
+    "ort-1.29-official-input": {
+      "runtime": "1.29.0",
+      "backend": "CPUExecutionProvider",
+      "profile": "pp-onnx",
+      "threads": 2,
+      "image_sha256": "214234ac7ec0db6d69d66da100cbd1127e3237a0a2830d9e3b7eaaeb2ecb8bca",
+      "input": {
+        "shape": [
+          1,
+          1,
+          384,
+          384
+        ],
+        "dtype": "float32",
+        "min": -4.563291072845459,
+        "max": 1.1904487609863281,
+        "mean": -1.5056945085525513,
+        "std": 2.856126546859741,
+        "histogram": [
+          67603,
+          60,
+          520,
+          380,
+          148,
+          24,
+          19,
+          16,
+          14,
+          21,
+          13,
+          15,
+          16,
+          13,
+          18,
+          4,
+          17,
+          13,
+          19,
+          477,
+          8,
+          14,
+          125,
+          125,
+          23,
+          19,
+          20,
+          145,
+          157,
+          43,
+          519,
+          76848
+        ],
+        "bin_edges": [
+          -4.563291072845459,
+          -4.383486747741699,
+          -4.2036824226379395,
+          -4.02387809753418,
+          -3.844073534011841,
+          -3.664269208908081,
+          -3.4844648838043213,
+          -3.3046603202819824,
+          -3.1248559951782227,
+          -2.945051670074463,
+          -2.765247344970703,
+          -2.5854430198669434,
+          -2.4056386947631836,
+          -2.225834369659424,
+          -2.046029806137085,
+          -1.8662254810333252,
+          -1.6864211559295654,
+          -1.5066168308258057,
+          -1.326812505722046,
+          -1.147007942199707,
+          -0.9672036170959473,
+          -0.7873992919921875,
+          -0.6075949668884277,
+          -0.42779064178466797,
+          -0.2479863166809082,
+          -0.06818199157714844,
+          0.11162233352661133,
+          0.2914271354675293,
+          0.47123146057128906,
+          0.6510357856750488,
+          0.8308401107788086,
+          1.0106444358825684,
+          1.1904487609863281
+        ]
+      },
+      "models": [
+        {
+          "file": "model.onnx",
+          "bytes": 308743097,
+          "sha256": "6d24333f86478d765fe6fa6fc3bd8061c52044433aafda18399f49cde3fe4d6a",
+          "onnx": "1.23.2",
+          "ir": 8,
+          "opsets": {
+            "ai.onnx": 18
+          },
+          "producer": "",
+          "producer_version": "",
+          "inputs": {
+            "x": "FLOAT, DynamicDimension.0x1x384x384"
+          },
+          "outputs": {
+            "fetch_name_0": "INT64, DynamicDimension.1xDynamicDimension.2"
+          },
+          "control_flow": [
+            {
+              "name": "Loop.0",
+              "op": "Loop",
+              "inputs": [
+                "",
+                "p2o.pd_op.logical_and.0.0",
+                "p2o.pd_op.full.26.0",
+                "p2o.pd_op.arange.0.0",
+                "p2o.pd_op.scale.0.0",
+                "p2o.pd_op.full.17.0",
+                "Identity.149",
+                "p2o.pd_op.full_with_tensor.2.0",
+                "Identity.151",
+                "Identity.153",
+                "Identity.155",
+                "p2o.pd_op.full_with_tensor.3.0",
+                "Identity.157",
+                "Identity.159",
+                "Identity.161",
+                "p2o.pd_op.full_with_tensor.1.0",
+                "p2o.pd_op.full.28.0",
+                "p2o.pd_op.full.29.0",
+                "p2o.pd_op.full.30.0",
+                "p2o.pd_op.full.31.0",
+                "p2o.pd_op.full.32.0",
+                "p2o.pd_op.full.33.0",
+                "p2o.pd_op.full.34.0",
+                "p2o.pd_op.full.35.0",
+                "p2o.pd_op.full.36.0",
+                "p2o.pd_op.full.37.0",
+                "p2o.pd_op.full.38.0",
+                "p2o.pd_op.full.39.0",
+                "p2o.pd_op.full.40.0",
+                "p2o.pd_op.full.41.0",
+                "p2o.pd_op.full.42.0"
+              ],
+              "outputs": [
+                "p2o.pd_op.while.0.0",
+                "p2o.pd_op.while.0.1",
+                "p2o.pd_op.while.0.2",
+                "p2o.pd_op.while.0.3",
+                "fetch_name_0",
+                "p2o.pd_op.while.0.5",
+                "p2o.pd_op.while.0.6",
+                "p2o.pd_op.while.0.7",
+                "p2o.pd_op.while.0.8",
+                "p2o.pd_op.while.0.9",
+                "p2o.pd_op.while.0.10",
+                "p2o.pd_op.while.0.11",
+                "p2o.pd_op.while.0.12",
+                "p2o.pd_op.while.0.13",
+                "p2o.pd_op.while.0.14",
+                "p2o.pd_op.while.0.15",
+                "p2o.pd_op.while.0.16",
+                "p2o.pd_op.while.0.17",
+                "p2o.pd_op.while.0.18",
+                "p2o.pd_op.while.0.19",
+                "p2o.pd_op.while.0.20",
+                "p2o.pd_op.while.0.21",
+                "p2o.pd_op.while.0.22",
+                "p2o.pd_op.while.0.23",
+                "p2o.pd_op.while.0.24",
+                "p2o.pd_op.while.0.25",
+                "p2o.pd_op.while.0.26",
+                "p2o.pd_op.while.0.27",
+                "p2o.pd_op.while.0.28"
+              ]
+            }
+          ]
+        }
+      ],
+      "runs": [],
+      "error": "Traceback (most recent call last):\n  File \"<repo>/tools/reference.py\", line 181, in main\n    outputs = runtime.run(None, {input_name: tensor})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<venv>/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py\", line 326, in run\n    return self._sess.run(output_names, input_feed, run_options)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nonnxruntime.capi.onnxruntime_pybind11_state.InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Non-zero status code returned while running Loop node. Name:'Loop.0' Status Message: Non-zero status code returned while running If node. Name:'If.3' Status Message: Non-zero status code returned while running Identity node. Name:'Identity.669' Status Message: /onnxruntime_src/onnxruntime/core/framework/op_kernel.cc:83 virtual OrtValue* onnxruntime::OpKernelContext::OutputMLValue(int, const onnxruntime::TensorShape&) [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : The output OrtValue provided for output 'p2o.yield.5' of node 'Identity.669' (Identity) has shape {} but the computed output shape for this run is {1}. When calling Run() with pre-allocated output OrtValues on a model with dynamic output shapes, either supply unallocated output OrtValues or ensure the pre-allocated shapes match the expected output shapes for each run.\n\n",
+      "host_peak_rss_kib_linux": 832612
+    },
+    "ort-1.32-official-input": {
+      "runtime": "1.32.0",
+      "backend": "CPUExecutionProvider",
+      "profile": "pp-onnx",
+      "threads": 2,
+      "image_sha256": "214234ac7ec0db6d69d66da100cbd1127e3237a0a2830d9e3b7eaaeb2ecb8bca",
+      "input": {
+        "shape": [
+          1,
+          1,
+          384,
+          384
+        ],
+        "dtype": "float32",
+        "min": -4.563291072845459,
+        "max": 1.1904487609863281,
+        "mean": -1.5056945085525513,
+        "std": 2.856126546859741,
+        "histogram": [
+          67603,
+          60,
+          520,
+          380,
+          148,
+          24,
+          19,
+          16,
+          14,
+          21,
+          13,
+          15,
+          16,
+          13,
+          18,
+          4,
+          17,
+          13,
+          19,
+          477,
+          8,
+          14,
+          125,
+          125,
+          23,
+          19,
+          20,
+          145,
+          157,
+          43,
+          519,
+          76848
+        ],
+        "bin_edges": [
+          -4.563291072845459,
+          -4.383486747741699,
+          -4.2036824226379395,
+          -4.02387809753418,
+          -3.844073534011841,
+          -3.664269208908081,
+          -3.4844648838043213,
+          -3.3046603202819824,
+          -3.1248559951782227,
+          -2.945051670074463,
+          -2.765247344970703,
+          -2.5854430198669434,
+          -2.4056386947631836,
+          -2.225834369659424,
+          -2.046029806137085,
+          -1.8662254810333252,
+          -1.6864211559295654,
+          -1.5066168308258057,
+          -1.326812505722046,
+          -1.147007942199707,
+          -0.9672036170959473,
+          -0.7873992919921875,
+          -0.6075949668884277,
+          -0.42779064178466797,
+          -0.2479863166809082,
+          -0.06818199157714844,
+          0.11162233352661133,
+          0.2914271354675293,
+          0.47123146057128906,
+          0.6510357856750488,
+          0.8308401107788086,
+          1.0106444358825684,
+          1.1904487609863281
+        ]
+      },
+      "models": [
+        {
+          "file": "model.onnx",
+          "bytes": 308743097,
+          "sha256": "6d24333f86478d765fe6fa6fc3bd8061c52044433aafda18399f49cde3fe4d6a",
+          "onnx": "1.17.0",
+          "ir": 8,
+          "opsets": {
+            "ai.onnx": 18
+          },
+          "producer": "",
+          "producer_version": "",
+          "inputs": {
+            "x": "FLOAT, DynamicDimension.0x1x384x384"
+          },
+          "outputs": {
+            "fetch_name_0": "INT64, DynamicDimension.1xDynamicDimension.2"
+          },
+          "control_flow": [
+            {
+              "name": "Loop.0",
+              "op": "Loop",
+              "inputs": [
+                "",
+                "p2o.pd_op.logical_and.0.0",
+                "p2o.pd_op.full.26.0",
+                "p2o.pd_op.arange.0.0",
+                "p2o.pd_op.scale.0.0",
+                "p2o.pd_op.full.17.0",
+                "Identity.149",
+                "p2o.pd_op.full_with_tensor.2.0",
+                "Identity.151",
+                "Identity.153",
+                "Identity.155",
+                "p2o.pd_op.full_with_tensor.3.0",
+                "Identity.157",
+                "Identity.159",
+                "Identity.161",
+                "p2o.pd_op.full_with_tensor.1.0",
+                "p2o.pd_op.full.28.0",
+                "p2o.pd_op.full.29.0",
+                "p2o.pd_op.full.30.0",
+                "p2o.pd_op.full.31.0",
+                "p2o.pd_op.full.32.0",
+                "p2o.pd_op.full.33.0",
+                "p2o.pd_op.full.34.0",
+                "p2o.pd_op.full.35.0",
+                "p2o.pd_op.full.36.0",
+                "p2o.pd_op.full.37.0",
+                "p2o.pd_op.full.38.0",
+                "p2o.pd_op.full.39.0",
+                "p2o.pd_op.full.40.0",
+                "p2o.pd_op.full.41.0",
+                "p2o.pd_op.full.42.0"
+              ],
+              "outputs": [
+                "p2o.pd_op.while.0.0",
+                "p2o.pd_op.while.0.1",
+                "p2o.pd_op.while.0.2",
+                "p2o.pd_op.while.0.3",
+                "fetch_name_0",
+                "p2o.pd_op.while.0.5",
+                "p2o.pd_op.while.0.6",
+                "p2o.pd_op.while.0.7",
+                "p2o.pd_op.while.0.8",
+                "p2o.pd_op.while.0.9",
+                "p2o.pd_op.while.0.10",
+                "p2o.pd_op.while.0.11",
+                "p2o.pd_op.while.0.12",
+                "p2o.pd_op.while.0.13",
+                "p2o.pd_op.while.0.14",
+                "p2o.pd_op.while.0.15",
+                "p2o.pd_op.while.0.16",
+                "p2o.pd_op.while.0.17",
+                "p2o.pd_op.while.0.18",
+                "p2o.pd_op.while.0.19",
+                "p2o.pd_op.while.0.20",
+                "p2o.pd_op.while.0.21",
+                "p2o.pd_op.while.0.22",
+                "p2o.pd_op.while.0.23",
+                "p2o.pd_op.while.0.24",
+                "p2o.pd_op.while.0.25",
+                "p2o.pd_op.while.0.26",
+                "p2o.pd_op.while.0.27",
+                "p2o.pd_op.while.0.28"
+              ]
+            }
+          ]
+        }
+      ],
+      "runs": [
+        {
+          "outputs": [
+            [
+              [
+                0,
+                0,
+                0,
+                114,
+                243,
+                33,
+                243,
+                114,
+                2
+              ]
+            ]
+          ],
+          "latency_ms": 98.09608699993078
+        },
+        {
+          "outputs": [
+            [
+              [
+                0,
+                0,
+                0,
+                114,
+                243,
+                33,
+                243,
+                114,
+                2
+              ]
+            ]
+          ],
+          "latency_ms": 104.38360099988131
+        },
+        {
+          "outputs": [
+            [
+              [
+                0,
+                0,
+                0,
+                114,
+                243,
+                33,
+                243,
+                114,
+                2
+              ]
+            ]
+          ],
+          "latency_ms": 193.48279099995125
+        }
+      ],
+      "host_peak_rss_kib_linux": 793216
+    },
+    "ort-1.32-legacy-input": {
+      "runtime": "1.32.0",
+      "backend": "CPUExecutionProvider",
+      "profile": "pp-onnx",
+      "threads": 2,
+      "image_sha256": "214234ac7ec0db6d69d66da100cbd1127e3237a0a2830d9e3b7eaaeb2ecb8bca",
+      "input": {
+        "shape": [
+          1,
+          1,
+          384,
+          384
+        ],
+        "dtype": "float32",
+        "min": -4.563291072845459,
+        "max": 1.1904487609863281,
+        "mean": -1.5056945085525513,
+        "std": 2.856126546859741,
+        "histogram": [
+          67603,
+          60,
+          520,
+          380,
+          148,
+          24,
+          19,
+          16,
+          14,
+          21,
+          13,
+          15,
+          16,
+          13,
+          18,
+          4,
+          17,
+          13,
+          19,
+          477,
+          8,
+          14,
+          125,
+          125,
+          23,
+          19,
+          20,
+          145,
+          157,
+          43,
+          519,
+          76848
+        ],
+        "bin_edges": [
+          -4.563291072845459,
+          -4.383486747741699,
+          -4.2036824226379395,
+          -4.02387809753418,
+          -3.844073534011841,
+          -3.664269208908081,
+          -3.4844648838043213,
+          -3.3046603202819824,
+          -3.1248559951782227,
+          -2.945051670074463,
+          -2.765247344970703,
+          -2.5854430198669434,
+          -2.4056386947631836,
+          -2.225834369659424,
+          -2.046029806137085,
+          -1.8662254810333252,
+          -1.6864211559295654,
+          -1.5066168308258057,
+          -1.326812505722046,
+          -1.147007942199707,
+          -0.9672036170959473,
+          -0.7873992919921875,
+          -0.6075949668884277,
+          -0.42779064178466797,
+          -0.2479863166809082,
+          -0.06818199157714844,
+          0.11162233352661133,
+          0.2914271354675293,
+          0.47123146057128906,
+          0.6510357856750488,
+          0.8308401107788086,
+          1.0106444358825684,
+          1.1904487609863281
+        ]
+      },
+      "models": [
+        {
+          "file": "model.onnx",
+          "bytes": 308743097,
+          "sha256": "6d24333f86478d765fe6fa6fc3bd8061c52044433aafda18399f49cde3fe4d6a",
+          "onnx": "1.17.0",
+          "ir": 8,
+          "opsets": {
+            "ai.onnx": 18
+          },
+          "producer": "",
+          "producer_version": "",
+          "inputs": {
+            "x": "FLOAT, DynamicDimension.0x1x384x384"
+          },
+          "outputs": {
+            "fetch_name_0": "INT64, DynamicDimension.1xDynamicDimension.2"
+          },
+          "control_flow": [
+            {
+              "name": "Loop.0",
+              "op": "Loop",
+              "inputs": [
+                "",
+                "p2o.pd_op.logical_and.0.0",
+                "p2o.pd_op.full.26.0",
+                "p2o.pd_op.arange.0.0",
+                "p2o.pd_op.scale.0.0",
+                "p2o.pd_op.full.17.0",
+                "Identity.149",
+                "p2o.pd_op.full_with_tensor.2.0",
+                "Identity.151",
+                "Identity.153",
+                "Identity.155",
+                "p2o.pd_op.full_with_tensor.3.0",
+                "Identity.157",
+                "Identity.159",
+                "Identity.161",
+                "p2o.pd_op.full_with_tensor.1.0",
+                "p2o.pd_op.full.28.0",
+                "p2o.pd_op.full.29.0",
+                "p2o.pd_op.full.30.0",
+                "p2o.pd_op.full.31.0",
+                "p2o.pd_op.full.32.0",
+                "p2o.pd_op.full.33.0",
+                "p2o.pd_op.full.34.0",
+                "p2o.pd_op.full.35.0",
+                "p2o.pd_op.full.36.0",
+                "p2o.pd_op.full.37.0",
+                "p2o.pd_op.full.38.0",
+                "p2o.pd_op.full.39.0",
+                "p2o.pd_op.full.40.0",
+                "p2o.pd_op.full.41.0",
+                "p2o.pd_op.full.42.0"
+              ],
+              "outputs": [
+                "p2o.pd_op.while.0.0",
+                "p2o.pd_op.while.0.1",
+                "p2o.pd_op.while.0.2",
+                "p2o.pd_op.while.0.3",
+                "fetch_name_0",
+                "p2o.pd_op.while.0.5",
+                "p2o.pd_op.while.0.6",
+                "p2o.pd_op.while.0.7",
+                "p2o.pd_op.while.0.8",
+                "p2o.pd_op.while.0.9",
+                "p2o.pd_op.while.0.10",
+                "p2o.pd_op.while.0.11",
+                "p2o.pd_op.while.0.12",
+                "p2o.pd_op.while.0.13",
+                "p2o.pd_op.while.0.14",
+                "p2o.pd_op.while.0.15",
+                "p2o.pd_op.while.0.16",
+                "p2o.pd_op.while.0.17",
+                "p2o.pd_op.while.0.18",
+                "p2o.pd_op.while.0.19",
+                "p2o.pd_op.while.0.20",
+                "p2o.pd_op.while.0.21",
+                "p2o.pd_op.while.0.22",
+                "p2o.pd_op.while.0.23",
+                "p2o.pd_op.while.0.24",
+                "p2o.pd_op.while.0.25",
+                "p2o.pd_op.while.0.26",
+                "p2o.pd_op.while.0.27",
+                "p2o.pd_op.while.0.28"
+              ]
+            }
+          ]
+        }
+      ],
+      "fed_tensor": {
+        "shape": [
+          1,
+          1,
+          384,
+          384
+        ],
+        "dtype": "float32",
+        "min": -4.563291072845459,
+        "max": 1.1904487609863281,
+        "mean": -3.69517183303833,
+        "std": 2.0486531257629395,
+        "histogram": [
+          124578,
+          10,
+          14,
+          18,
+          10,
+          125,
+          10,
+          7,
+          114,
+          11,
+          10,
+          474,
+          11,
+          9,
+          6,
+          16,
+          4,
+          4,
+          10,
+          5,
+          19,
+          7,
+          10,
+          12,
+          13,
+          8,
+          10,
+          15,
+          14,
+          18,
+          18,
+          21866
+        ],
+        "bin_edges": [
+          -4.563291072845459,
+          -4.383486747741699,
+          -4.2036824226379395,
+          -4.02387809753418,
+          -3.844073534011841,
+          -3.664269208908081,
+          -3.4844648838043213,
+          -3.3046603202819824,
+          -3.1248559951782227,
+          -2.945051670074463,
+          -2.765247344970703,
+          -2.5854430198669434,
+          -2.4056386947631836,
+          -2.225834369659424,
+          -2.046029806137085,
+          -1.8662254810333252,
+          -1.6864211559295654,
+          -1.5066168308258057,
+          -1.326812505722046,
+          -1.147007942199707,
+          -0.9672036170959473,
+          -0.7873992919921875,
+          -0.6075949668884277,
+          -0.42779064178466797,
+          -0.2479863166809082,
+          -0.06818199157714844,
+          0.11162233352661133,
+          0.2914271354675293,
+          0.47123146057128906,
+          0.6510357856750488,
+          0.8308401107788086,
+          1.0106444358825684,
+          1.1904487609863281
+        ]
+      },
+      "runs": [
+        {
+          "outputs": [
+            [
+              [
+                0,
+                0,
+                0,
+                82,
+                243,
+                2
+              ]
+            ]
+          ],
+          "latency_ms": 152.84420800003318
+        },
+        {
+          "outputs": [
+            [
+              [
+                0,
+                0,
+                0,
+                82,
+                243,
+                2
+              ]
+            ]
+          ],
+          "latency_ms": 89.98575800001163
+        },
+        {
+          "outputs": [
+            [
+              [
+                0,
+                0,
+                0,
+                82,
+                243,
+                2
+              ]
+            ]
+          ],
+          "latency_ms": 89.96649799996703
+        }
+      ],
+      "host_peak_rss_kib_linux": 793312
+    }
+  }
+}

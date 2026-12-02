@@ -1,0 +1,30 @@
+variant,runtime,model_sha256,sample,run,eos,tokens,text,latency_ms,error
+paddle-reference,Paddle 3.3.1,,synthetic-1-plus-1-flutter,1,True,"[0, 0, 0, 114, 243, 33, 243, 114, 2]",| + |,819.5987839999361,
+paddle-reference,Paddle 3.3.1,,synthetic-1-plus-1-flutter,2,True,"[0, 0, 0, 114, 243, 33, 243, 114, 2]",| + |,520.4633640000793,
+paddle-reference,Paddle 3.3.1,,synthetic-1-plus-1-flutter,3,True,"[0, 0, 0, 114, 243, 33, 243, 114, 2]",| + |,418.7391719999596,
+ort-1.28-official-input,1.28.0,6d24333f86478d765fe6fa6fc3bd8061c52044433aafda18399f49cde3fe4d6a,synthetic-1-plus-1-flutter,1,,,,,"Traceback (most recent call last):
+  File ""<repo>/tools/reference.py"", line 181, in main
+    outputs = runtime.run(None, {input_name: tensor})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""<venv>/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py"", line 326, in run
+    return self._sess.run(output_names, input_feed, run_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+onnxruntime.capi.onnxruntime_pybind11_state.InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Non-zero status code returned while running Loop node. Name:'Loop.0' Status Message: Non-zero status code returned while running If node. Name:'If.3' Status Message: Non-zero status code returned while running Identity node. Name:'Identity.669' Status Message: /onnxruntime_src/onnxruntime/core/framework/op_kernel.cc:83 virtual OrtValue* onnxruntime::OpKernelContext::OutputMLValue(int, const onnxruntime::TensorShape&) [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : The output OrtValue provided for output 'p2o.yield.5' of node 'Identity.669' (Identity) has shape {} but the computed output shape for this run is {1}. When calling Run() with pre-allocated output OrtValues on a model with dynamic output shapes, either supply unallocated output OrtValues or ensure the pre-allocated shapes match the expected output shapes for each run.
+
+"
+ort-1.29-official-input,1.29.0,6d24333f86478d765fe6fa6fc3bd8061c52044433aafda18399f49cde3fe4d6a,synthetic-1-plus-1-flutter,1,,,,,"Traceback (most recent call last):
+  File ""<repo>/tools/reference.py"", line 181, in main
+    outputs = runtime.run(None, {input_name: tensor})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""<venv>/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py"", line 326, in run
+    return self._sess.run(output_names, input_feed, run_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+onnxruntime.capi.onnxruntime_pybind11_state.InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Non-zero status code returned while running Loop node. Name:'Loop.0' Status Message: Non-zero status code returned while running If node. Name:'If.3' Status Message: Non-zero status code returned while running Identity node. Name:'Identity.669' Status Message: /onnxruntime_src/onnxruntime/core/framework/op_kernel.cc:83 virtual OrtValue* onnxruntime::OpKernelContext::OutputMLValue(int, const onnxruntime::TensorShape&) [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : The output OrtValue provided for output 'p2o.yield.5' of node 'Identity.669' (Identity) has shape {} but the computed output shape for this run is {1}. When calling Run() with pre-allocated output OrtValues on a model with dynamic output shapes, either supply unallocated output OrtValues or ensure the pre-allocated shapes match the expected output shapes for each run.
+
+"
+ort-1.32-official-input,1.32.0,6d24333f86478d765fe6fa6fc3bd8061c52044433aafda18399f49cde3fe4d6a,synthetic-1-plus-1-flutter,1,True,"[0, 0, 0, 114, 243, 33, 243, 114, 2]",| + |,98.09608699993078,
+ort-1.32-official-input,1.32.0,6d24333f86478d765fe6fa6fc3bd8061c52044433aafda18399f49cde3fe4d6a,synthetic-1-plus-1-flutter,2,True,"[0, 0, 0, 114, 243, 33, 243, 114, 2]",| + |,104.38360099988131,
+ort-1.32-official-input,1.32.0,6d24333f86478d765fe6fa6fc3bd8061c52044433aafda18399f49cde3fe4d6a,synthetic-1-plus-1-flutter,3,True,"[0, 0, 0, 114, 243, 33, 243, 114, 2]",| + |,193.48279099995125,
+ort-1.32-legacy-input,1.32.0,6d24333f86478d765fe6fa6fc3bd8061c52044433aafda18399f49cde3fe4d6a,synthetic-1-plus-1-flutter,1,True,"[0, 0, 0, 82, 243, 2]",,152.84420800003318,
+ort-1.32-legacy-input,1.32.0,6d24333f86478d765fe6fa6fc3bd8061c52044433aafda18399f49cde3fe4d6a,synthetic-1-plus-1-flutter,2,True,"[0, 0, 0, 82, 243, 2]",,89.98575800001163,
+ort-1.32-legacy-input,1.32.0,6d24333f86478d765fe6fa6fc3bd8061c52044433aafda18399f49cde3fe4d6a,synthetic-1-plus-1-flutter,3,True,"[0, 0, 0, 82, 243, 2]",,89.96649799996703,

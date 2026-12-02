@@ -20,9 +20,13 @@ PaddleX recorta márgenes por umbral de grises, escala conservando la relación 
 
 La comparación reproduce el preprocesamiento de la referencia PaddleX para entradas monocromáticas, desde el mismo PNG generado por Flutter. Ambas salidas fueron `float32[1,1,384,384]` y tuvieron rango aproximado −4.56329 a 1.19045. La media y desviación de la referencia fueron −1.506 y 2.856. En Flutter fueron −3.695 y 2.049. Error absoluto máximo 5.75374 y error absoluto medio 3.89375. [Distribuciones y formas](../benchmarks/pp-preprocessing.json).
 
-El grafo histórico y el log original faltan. No se atribuye el error `{1}` frente a `{}` a un operador, runtime, control de flujo o sesión particular. SigmaFlow usa ORT Android 1.29.0, dos hilos intraop y un hilo interop, con arena CPU y patrón de memoria deshabilitados. Su adaptador espera una entrada `x` y una primera salida aplanable a `LongArray` por lote. Son expectativas del adaptador. La firma del archivo histórico todavía no se ha inspeccionado. El plugin Android del laboratorio usa ORT 1.28.0 y devuelve la pila nativa en `PlatformException.details`. La evaluación ahora registra esa excepción completa y la pila Dart, en lugar de conservar solo código y mensaje. No se ajustaron escalar/rango ni se alteró el grafo. El script Python permite ejecutar el mismo tensor histórico, recuperar firmas y metadatos, repetir inferencias en una misma sesión y conservar la excepción.
+La reexportación de referencia desde el Paddle fijado es distinta del binario histórico. Mide 308 743 097 B y su SHA‑256 es `6d24333f86478d765fe6fa6fc3bd8061c52044433aafda18399f49cde3fe4d6a`. Tiene IR 8, opset 18, entrada `x` FLOAT `[batch,1,384,384]` y salida `fetch_name_0` INT64 `[batch,secuencia]`. El grafo Paddle de origen tiene SHA‑256 `2c8fc31a94d461a7325fe06e8cbaa5db6c5658c490f74d3d6116defe8c859d6f` y sus parámetros `b6392296d16e2a9f414c0a751d7ccbd1bd9d8272b68aab72df1d3875f35a7489`. Se verificó la alternativa en Python. La app sigue exigiendo el par histórico.
 
-El decoder original toleraba UTF‑8 inválido y podía puntuar una secuencia sin EOS. Ahora se conservan los IDs, se comprueban las posiciones de los tokens especiales y se distingue una secuencia incompleta de una salida inválida. Se rechazan identificadores desconocidos, UNK, texto vacío, UTF‑8 inválido y repeticiones periódicas de al menos 32 ciclos de 1 a 8 tokens. Este último umbral es una regla experimental explícita. Dart coincidió con el tokenizer Python en las cuatro secuencias de prueba del tokenizer recuperado. La semántica de emisión del grafo PP histórico aún requiere prueba directa. [IDs y salidas de referencia](../benchmarks/pp-tokenizer-parity.json).
+Python ORT **1.28.0 y 1.29.0** reproducen `INVALID_ARGUMENT` en `Loop.0 → If.3 → Identity.669` antes de devolver la primera salida. Dentro del `else_branch`, el primer y único tensor que entra a `Identity.669` es `p2o.pd_op.full.17.0`. El tensor de salida `p2o.yield.5`, FLOAT declarado escalar, se calcula con forma `{1}` y no cabe en el resultado escalar que reservó ORT. La llamada Python no preasigna ninguna salida. En **1.32.0** el grafo aún genera advertencias de tamaños internos, pero completa las tres inferencias. Los IDs con el tensor oficial fueron idénticos a Paddle 3.3.1 en las tres repeticiones de ambos runtimes, incluido el prefijo de tres BOS y el EOS. El texto fue `| + |` para la figura que pretendía representar `1+1`. Con la entrada de Flutter original el mismo ONNX generó otros IDs. Esta prueba establece paridad para el tensor oficial evaluado, no precisión del modelo ni comportamiento del binario histórico.
+
+SigmaFlow usa ORT Android 1.29.0, dos hilos intraop y un hilo interop, con arena CPU y patrón de memoria deshabilitados. Su adaptador espera una entrada `x` y una primera salida convertible a `LongArray` por lote. Handwriting Lab conserva el plugin y fija en Gradle el artefacto Android ORT **1.32.0** para probar la corrección de runtime sin cambiar formas de tensor ni pesos. La confirmación Android queda pendiente. La evaluación conserva la excepción completa, incluida la pila nativa en `PlatformException.details`, junto con la pila Dart. [Evidencia JSON](../benchmarks/pp-export-runtime.json) · [CSV](../benchmarks/pp-export-runtime.csv).
+
+El decoder original toleraba UTF‑8 inválido y podía puntuar una secuencia sin EOS. Ahora se conservan los IDs, se comprueban las posiciones de los tokens especiales y se distingue una secuencia incompleta de una salida inválida. Se rechazan identificadores desconocidos, UNK, texto vacío, UTF‑8 inválido y repeticiones periódicas de al menos 32 ciclos de 1 a 8 tokens. Este último umbral es una regla experimental explícita. Dart coincidió con el tokenizer Python en cuatro secuencias de prueba y en una secuencia producida por la alternativa. La semántica de emisión del grafo PP histórico aún requiere prueba directa. [IDs y salidas de referencia](../benchmarks/pp-tokenizer-parity.json).
 
 ## TrOCR
 
@@ -69,6 +73,20 @@ LAB_TROCR_CPU_REPORT=/tmp/lab-fp32/report.json flutter test
 ```
 
 Para reconstruir el tokenizer de PP, descarga `config.json` de la revisión Paddle fijada, y usa `python tools/pp_tokenizer.py config.json tokenizer.json --parity pp-tokenizer-parity.json`. Define `LAB_PP_TOKENIZER` y `LAB_PP_TOKENIZER_REPORT` como las rutas a los dos archivos de salida para ejecutar la prueba Dart correspondiente.
+
+La reexportación alternativa se generó con PaddlePaddle 3.3.1 y Paddle2ONNX 2.1.0. Descarga `inference.json` y `inference.pdiparams` de la revisión Paddle fijada y conserva este modelo en una carpeta separada.
+
+```sh
+paddle2onnx --model_dir /ruta/al/paddle --model_filename inference.json \
+  --params_filename inference.pdiparams --save_file /ruta/alternativa/model.onnx \
+  --opset_version 18 --optimize_tool None --enable_onnx_checker True
+python tools/pp_paddle_reference.py /ruta/al/paddle /tmp/lab-pp-oficial/input.npy \
+  tokenizer.json /tmp/pp-paddle.json
+python tools/reference.py pp-onnx /tmp/lab-paridad/flutter.png /tmp/pp-ort \
+  --bundle /ruta/alternativa
+```
+
+En Paddle se deshabilitó oneDNN. Con la configuración por defecto, el predictor 3.3.1 falló en su operador `onednn_op.scale` dentro de `if_instruction` y `while_instruction`. Para la prueba de ORT usa el mismo ONNX en entornos con 1.28.0, 1.29.0 y 1.32.0.
 
 Para reproducir el fallo histórico cuando esté disponible `model.onnx`, ejecuta `pp-onnx` con `--bundle` apuntando a ese lote y `--feed-tensor` apuntando al tensor Flutter. Ejecuta de nuevo con otro entorno Python para separar una diferencia de runtime de una diferencia de entrada. El proceso guarda el reporte aun si ORT lanza una excepción.
 
