@@ -73,6 +73,7 @@ class PpRunner extends ModelRunner {
           tokens,
           eos: tokenizer.specialId('</s>'),
           leadingToken: tokenizer.specialId('<s>'),
+          leadingTokenLimit: 3,
           pad: tokenizer.specialId('<pad>'),
         );
         timings['decodificacion'] = decoding.elapsedMicroseconds / 1000;

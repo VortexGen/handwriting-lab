@@ -152,6 +152,7 @@ void main() {
           'added_tokens': [
             {'id': 4, 'content': '</s>', 'special': true},
             {'id': 5, 'content': '<unk>', 'special': true},
+            {'id': 6, 'content': '<s>', 'special': true},
           ],
         }),
       );
@@ -162,6 +163,15 @@ void main() {
       expect(() => tokenizer.decode([2]), throwsFormatException);
       expect(
         tokenizer.decodeGeneration([4, 0, 4], eos: 4, leadingToken: 4),
+        'x',
+      );
+      expect(
+        tokenizer.decodeGeneration(
+          [6, 6, 6, 0, 4],
+          eos: 4,
+          leadingToken: 6,
+          leadingTokenLimit: 3,
+        ),
         'x',
       );
       expect(

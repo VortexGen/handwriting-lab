@@ -74,8 +74,14 @@ class ByteLevelTokenizer {
     int? leadingToken,
     int? pad,
     int? generatedBos,
+    int leadingTokenLimit = 1,
   }) {
-    var start = leadingToken != null && ids.firstOrNull == leadingToken ? 1 : 0;
+    var start = 0;
+    while (start < ids.length &&
+        start < leadingTokenLimit &&
+        ids[start] == leadingToken) {
+      start++;
+    }
     if (generatedBos != null &&
         start < ids.length &&
         ids[start] == generatedBos) {

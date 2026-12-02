@@ -97,6 +97,7 @@ void main() {
           tokenizer.decodeGeneration(
             (run['tokens'] as List).cast<int>(),
             leadingToken: reference['bos'] as int,
+            leadingTokenLimit: 3,
             eos: reference['eos'] as int,
             pad: reference['pad'] as int,
           ),

@@ -138,13 +138,13 @@ class EvaluationRow {
           'onnx-community/latex_finetuned-ONNX@${ModelBundle.trocrRevision}',
       'sha256': ModelBundle.trocrHashes,
       'backend': 'CPU',
-      'runtime_android_fijado': '1.28.0',
+      'runtime_android_fijado': '1.32.0',
     },
     'PP-FormulaNet-S v2' => {
       'checkpoint': 'Exportación histórica sin revisión verificada',
       'sha256': ModelBundle.ppHashes,
       'backend': 'CPU',
-      'runtime_android_fijado': '1.28.0',
+      'runtime_android_fijado': '1.32.0',
     },
     _ => const {},
   };
