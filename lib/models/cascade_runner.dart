@@ -81,57 +81,77 @@ bool validReading(String value) {
   return (reason: null);
 }
 
+typedef CascadeStage = ({
+  String model,
+  int latencyMs,
+  String? error,
+  String? status,
+  List<int>? tokenIds,
+});
+
 class CascadeResult {
   const CascadeResult(
-    this.runner,
     this.candidates,
     this.latencyMs,
-    this.detail,
+    this.reason,
+    this.stages,
   );
-  final ModelRunner runner;
   final List<ModelResult> candidates;
   final int latencyMs;
-  final String? detail;
+  final String? reason;
+  final List<CascadeStage> stages;
 }
 
 class CascadeRunner {
-  CascadeRunner(this.ml, this.pp);
-  final ModelRunner ml, pp;
+  CascadeRunner(this.ml, this.alternatives, {this.manual = false});
+  final ModelRunner ml;
+  final List<ModelRunner> alternatives;
+  final bool manual;
 
   Future<CascadeResult> recognize(List<Stroke> ink, String language) async {
-    List<ModelResult> initial = const [];
-    Object? firstFailure;
-    try {
-      initial = await ml.recognize(ink, language: language);
-    } catch (error) {
-      firstFailure = error;
-    }
-    final firstMs = initial.firstOrNull?.latencyMs ?? 0;
-    final reason = cascadeTrigger(initial.firstOrNull?.text ?? '', ink).reason;
-    if (reason == null) return CascadeResult(ml, initial, firstMs, 'ML Kit');
-    var ppMs = 0;
-    try {
-      final candidates = await pp.recognize(ink);
-      ppMs = candidates.firstOrNull?.latencyMs ?? 0;
-      if (candidates.isNotEmpty && validReading(candidates.first.text)) {
-        return CascadeResult(
-          pp,
-          candidates,
-          firstMs + ppMs,
-          'PP activado: $reason${firstFailure == null ? '' : '. ML Kit: $firstFailure'}',
+    final watch = Stopwatch()..start();
+    final candidates = <ModelResult>[];
+    final stages = <CascadeStage>[];
+
+    Future<void> run(ModelRunner runner) async {
+      final stage = Stopwatch()..start();
+      String? diagnostic, status;
+      List<int>? tokenIds;
+      try {
+        final readings = await runner.recognize(ink, language: language);
+        if (readings.isEmpty || readings.first.text.trim().isEmpty) {
+          throw const FormatException('El modelo no produjo una lectura.');
+        }
+        candidates.addAll(
+          readings.map((reading) => reading.fromRunner(runner)),
         );
+      } catch (error, stack) {
+        diagnostic = '$error\n$stack';
+        status = recognitionStatus(error);
+        if (error is GenerationFailure) tokenIds = error.ids;
+      } finally {
+        stages.add((
+          model: runner.name,
+          latencyMs: stage.elapsedMilliseconds,
+          error: diagnostic,
+          status: status,
+          tokenIds: tokenIds,
+        ));
       }
-      throw const FormatException('PP devolvió una lectura inválida.');
-    } catch (error) {
-      if (firstFailure != null) {
-        throw ModelUnavailable('ML Kit: $firstFailure. PP: $error');
-      }
-      return CascadeResult(
-        ml,
-        initial,
-        firstMs + ppMs,
-        'ML Kit conservado. PP ($reason): $error',
-      );
     }
+
+    await run(ml);
+    final reason = manual
+        ? 'revisión manual'
+        : cascadeTrigger(candidates.firstOrNull?.text ?? '', ink).reason ??
+              (candidates.map((candidate) => candidate.text).toSet().length > 1
+                  ? 'ML Kit produjo interpretaciones distintas'
+                  : null);
+    if (reason != null) {
+      for (final runner in alternatives) {
+        await run(runner);
+      }
+    }
+    return CascadeResult(candidates, watch.elapsedMilliseconds, reason, stages);
   }
 }

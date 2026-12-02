@@ -11,8 +11,9 @@ class GoldenCase {
     this.text,
     this.confusion,
     this.expected,
-    this.strokes,
-  );
+    this.strokes, {
+    this.textFragment,
+  });
 
   factory GoldenCase.fromJson(Map<String, dynamic> map) => GoldenCase(
     map['id'] as String,
@@ -23,13 +24,16 @@ class GoldenCase {
     map['confusion'] as String,
     map['expected'] as String? ?? 'math',
     map.containsKey('strokes') ? readStrokes(map['strokes']) : const [],
+    textFragment: map['ground_truth_text_fragment'] as String?,
   );
 
   final String id, category, write, latex, text, confusion, expected;
   final List<Stroke> strokes;
+  final String? textFragment;
 
   String? reference(OutputFormat format) {
-    // For G22, the formula reference covers a fragment of the full line.
+    // Mixed references score the complete line for every output format.
+    if (expected == 'mixed') return text.isEmpty ? null : text;
     if (format == OutputFormat.latex) return latex.isEmpty ? null : latex;
     return text.isEmpty ? null : text;
   }
@@ -40,6 +44,7 @@ class GoldenCase {
     'write': write,
     'ground_truth_latex': latex,
     'ground_truth_text': text,
+    'ground_truth_text_fragment': ?textFragment,
     'confusion': confusion,
     'expected': expected,
     'strokes': encodeStrokes(ink),

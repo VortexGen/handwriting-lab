@@ -492,7 +492,7 @@ class _LabScreenState extends State<LabScreen> {
           ],
           onChanged: disabled ? null : (flow) => setState(() => _flow = flow!),
         ),
-        if (_flow == Flow.cascade || _flow == Flow.all) ...[
+        if (_flow.usesCascade || _flow == Flow.all) ...[
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
             initialValue: _cascadeLanguage,
@@ -533,7 +533,10 @@ class _LabScreenState extends State<LabScreen> {
               onPressed: disabled || _rows.isEmpty
                   ? null
                   : () => _operation('Exportando CSV…', () async {
-                      if (await _export('results.csv', resultsCsv(_rows)) &&
+                      if (await _export(
+                            'benchmark-v2.csv',
+                            resultsCsv(_rows),
+                          ) &&
                           mounted) {
                         _notice('CSV exportado.');
                       }
@@ -541,12 +544,22 @@ class _LabScreenState extends State<LabScreen> {
             ),
           ],
         ),
+        TextButton.icon(
+          icon: const Icon(Icons.download),
+          label: const Text('JSON de evaluación'),
+          onPressed: disabled || _rows.isEmpty
+              ? null
+              : () => _operation('Exportando JSON…', () async {
+                  await _export('benchmark-v2.json', resultsJson(_rows));
+                }),
+        ),
         for (final entry in grouped.entries)
           ListTile(
             dense: true,
             contentPadding: EdgeInsets.zero,
             title: Text(entry.key),
-            trailing: Text(_rate(entry.value)),
+            subtitle: Text(_rate(entry.value)),
+            onTap: () => _showCategories(entry.key, entry.value),
           ),
         if (_rows.isNotEmpty)
           SingleChildScrollView(
@@ -602,11 +615,41 @@ class _LabScreenState extends State<LabScreen> {
   String _yes(bool? value) => value == null ? '—' : (value ? 'Sí' : 'No');
 
   String _rate(List<EvaluationRow> rows) {
-    final rate = expRate(rows);
-    final count = rows.where((row) => row.scored).length;
-    return rate == null
-        ? 'ExpRate —'
-        : 'ExpRate ${rate.toStringAsFixed(1)} % · $count/${rows.length}';
+    final counts = coverage(rows);
+    return '${counts['exactos']} literales · ${counts['estructurales']} estructurales'
+        ' / ${counts['aplicables']} aplicables · ${counts['fallidos']} fallidos';
+  }
+
+  void _showCategories(String name, List<EvaluationRow> rows) {
+    final byCategory = <String, List<EvaluationRow>>{};
+    for (final row in rows) {
+      (byCategory[row.sample?.category ?? 'Libre'] ??= []).add(row);
+    }
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(name),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final entry in byCategory.entries)
+                ListTile(
+                  title: Text(entry.key),
+                  subtitle: Text(_rate(entry.value)),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showRow(EvaluationRow row) {
@@ -627,10 +670,19 @@ class _LabScreenState extends State<LabScreen> {
                     ? 'Top-1 único'
                     : row.candidates.isEmpty
                     ? row.status
-                    : 'Candidatos Top-5',
+                    : 'Candidatos',
               ),
-              for (final (index, candidate) in row.candidates.take(5).indexed)
-                SelectableText('${index + 1}. ${candidate.text}'),
+              for (final (index, candidate) in row.candidates.indexed)
+                SelectableText(
+                  '${index + 1}. ${candidate.source ?? row.model} · ${candidate.text}',
+                ),
+              if (row.tokenIds case final ids?)
+                SelectableText('Tokens de salida: $ids'),
+              for (final candidate in row.candidates)
+                if (candidate.tokenIds case final ids?)
+                  SelectableText(
+                    '${candidate.source ?? row.model} · tokens: $ids',
+                  ),
               Text(
                 'Latencia ${row.latencyMs ?? '—'} ms · Exacto ${_yes(row.exact)}',
               ),

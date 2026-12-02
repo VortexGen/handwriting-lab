@@ -123,7 +123,7 @@ void main() {
     expect(expRate([missing, textForImage]), null);
     expect(
       resultsCsv([alternative, missing]),
-      contains('G02,test,xxl-y,true,0.4,,false,OK,x+1-y'),
+      contains('G02,operators,test,original,'),
     );
   });
 
@@ -154,17 +154,34 @@ void main() {
           },
           'added_tokens': [
             {'id': 4, 'content': '</s>', 'special': true},
+            {'id': 5, 'content': '<unk>', 'special': true},
           ],
         }),
       );
       final tokenizer = await ByteLevelTokenizer.load(file.path);
       expect(tokenizer.decode([0, 1, 2, 3, 4]), 'x ñ');
       expect(() => tokenizer.decode([99]), throwsFormatException);
+      expect(() => tokenizer.decode([5]), throwsFormatException);
+      expect(() => tokenizer.decode([2]), throwsFormatException);
+      expect(
+        tokenizer.decodeGeneration([4, 0, 4], eos: 4, leadingToken: 4),
+        'x',
+      );
+      expect(
+        () => tokenizer.decodeGeneration([0], eos: 4),
+        throwsA(
+          isA<GenerationFailure>().having((error) => error.ids, 'ids', [0]),
+        ),
+      );
+      expect(
+        () => tokenizer.decodeGeneration([...List.filled(32, 0), 4], eos: 4),
+        throwsFormatException,
+      );
     },
   );
 
   test(
-    'ML Kit forwards raw coordinates and milliseconds and limits distinct candidates',
+    'ML Kit forwards raw coordinates and milliseconds and preserves every candidate',
     () async {
       const channel = MethodChannel('google_mlkit_digital_ink_recognizer');
       final messenger =
@@ -191,10 +208,10 @@ void main() {
       final results = await runner.recognize([
         [point(3, 4)],
       ], language: 'es-MX');
-      expect(
-        results.map((result) => result.text),
-        List.generate(8, (i) => '$i'),
-      );
+      expect(results.map((result) => result.text), [
+        '0',
+        ...List.generate(10, (i) => '$i'),
+      ]);
       expect(payload!['model'], 'es-MX');
       expect(payload!['ink'], {
         'strokes': [
@@ -208,6 +225,53 @@ void main() {
       await runner.close();
     },
   );
+
+  test(
+    'cascade preserves ML Kit ranks, origins and alternative errors',
+    () async {
+      final ml = _Runner('ML Kit', OutputFormat.text, ['200 Nm', '200 mm']);
+      final pp = _Runner('PP', OutputFormat.latex, ['5 0 0 0 m0']);
+      final trocr = _Runner('TrOCR', OutputFormat.latex, []);
+      final result = await CascadeRunner(ml, [pp, trocr]).recognize([
+        [point(10, 20)],
+      ], 'en-US');
+      expect(result.candidates.map((candidate) => candidate.text), [
+        '200 Nm',
+        '200 mm',
+        '5 0 0 0 m0',
+      ]);
+      expect(result.candidates.map((candidate) => candidate.source), [
+        'ML Kit',
+        'ML Kit',
+        'PP',
+      ]);
+      expect(result.stages.last.status, 'Salida inválida');
+    },
+  );
+
+  test('structural scores preserve meaning and count applicable failures', () {
+    EvaluationRow row(int index, String reading, {String status = 'OK'}) =>
+        EvaluationRow(
+          sample: cases[index],
+          model: 'test',
+          format: OutputFormat.text,
+          candidates: status == 'OK' ? [ModelResult(reading, null, 0)] : [],
+          status: status,
+        );
+    expect(row(7, '12 ÷ 3').structural, true);
+    expect(row(9, 'x^2+2*x').structural, true);
+    expect(row(9, 'x^3+2*x').structural, false);
+    expect(row(7, '4').structural, false);
+    expect(row(0, '200 mm').structural, false);
+    expect(row(21, 'x=5').structural, false);
+    expect(
+      coverage([
+        row(1, 'x+1-y'),
+        row(1, '', status: 'Error'),
+      ])['exactitud_sobre_aplicables'],
+      .5,
+    );
+  });
 
   testWidgets('stylus supersedes a finger and ignores a second finger', (
     tester,
@@ -238,4 +302,19 @@ void main() {
     expect(strokes.single.map((p) => p.deviceKind), everyElement('stylus'));
     expect(strokes.single.last.offset, const Offset(80, 80));
   });
+}
+
+class _Runner extends ModelRunner {
+  _Runner(this.name, this.format, this.readings);
+  @override
+  final String name;
+  @override
+  final OutputFormat format;
+  final List<String> readings;
+
+  @override
+  Future<List<ModelResult>> recognize(
+    List<Stroke> strokes, {
+    String language = 'en-US',
+  }) async => readings.map((text) => ModelResult(text, null, 0)).toList();
 }

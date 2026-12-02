@@ -195,6 +195,7 @@
       "expected": "mixed",
       "ground_truth_latex": "x=5",
       "ground_truth_text": "aqui x = 5",
+      "ground_truth_text_fragment": "aqui",
       "id": "G22",
       "write": "aqui x = 5"
     },

@@ -1,5 +1,3 @@
-import 'package:flutter/services.dart';
-
 import 'golden.dart';
 import 'ink.dart';
 import 'metrics.dart';
@@ -15,8 +13,19 @@ enum Flow {
   spanish('B', 'ML Kit es-MX'),
   pp('C', 'PP-FormulaNet'),
   trocr('D', 'TrOCR'),
-  cascade('E', 'Cascada'),
-  all('F', 'Correr todos');
+  cascade('E', 'ML Kit → PP'),
+  all('F', 'Comparar estrategias'),
+  cascadeTrocr('G', 'ML Kit → TrOCR'),
+  cascadeBoth('H', 'ML Kit → PP → TrOCR'),
+  manual('I', 'Todos · revisión manual');
+
+  bool get usesCascade => switch (this) {
+    Flow.cascade ||
+    Flow.cascadeTrocr ||
+    Flow.cascadeBoth ||
+    Flow.manual => true,
+    _ => false,
+  };
 
   const Flow(this.letter, this.label);
   final String letter, label;
@@ -26,7 +35,8 @@ typedef Trial = ({
   ModelRunner runner,
   String name,
   String language,
-  bool cascade,
+  List<ModelRunner> alternatives,
+  bool manual,
 });
 
 class Benchmark {
@@ -58,24 +68,38 @@ class Benchmark {
       runner: runner,
       name: name ?? runner.name,
       language: language,
-      cascade: false,
+      alternatives: const [],
+      manual: false,
     );
     final english = single(ml, name: 'ML Kit en-US');
     final spanish = single(ml, language: 'es-MX', name: 'ML Kit es-MX');
     final pp = _runners['pp']!;
-    final Trial cascade = (
-      runner: pp,
-      name: 'Cascada $cascadeLanguage',
+    final trocr = _runners['trocr']!;
+    Trial cascade(Flow strategy, List<ModelRunner> alternatives) => (
+      runner: ml,
+      name: '${strategy.label} $cascadeLanguage',
       language: cascadeLanguage,
-      cascade: true,
+      alternatives: alternatives,
+      manual: strategy == Flow.manual,
     );
     return switch (flow) {
       Flow.english => [english],
       Flow.spanish => [spanish],
       Flow.pp => [single(pp)],
-      Flow.trocr => [single(_runners['trocr']!)],
-      Flow.cascade => [cascade],
-      Flow.all => [english, spanish, ..._runners.values.map(single), cascade],
+      Flow.trocr => [single(trocr)],
+      Flow.cascade => [
+        cascade(flow, [pp]),
+      ],
+      Flow.cascadeTrocr => [
+        cascade(flow, [trocr]),
+      ],
+      Flow.cascadeBoth || Flow.manual => [
+        cascade(flow, [pp, trocr]),
+      ],
+      Flow.all => [
+        for (final strategy in Flow.values)
+          if (strategy != Flow.all) ...plan(strategy, cascadeLanguage),
+      ],
     };
   }
 
@@ -84,7 +108,9 @@ class Benchmark {
   }
 
   Future<void> finishTrial(Trial trial) async {
-    if (trial.runner != ml) await trial.runner.close();
+    for (final runner in [trial.runner, ...trial.alternatives]) {
+      if (runner != ml) await runner.close();
+    }
   }
 
   Future<void> close() async {
@@ -99,7 +125,7 @@ class Benchmark {
     List<Stroke> ink,
     GoldenCase? sample,
   ) async {
-    final (:runner, name: model, :language, :cascade) = trial;
+    final (:runner, name: model, :language, :alternatives, :manual) = trial;
     if (ink.isEmpty) {
       return EvaluationRow(
         sample: sample,
@@ -108,41 +134,52 @@ class Benchmark {
         status: 'Sin trazos',
       );
     }
+    final watch = Stopwatch()..start();
     try {
-      if (cascade) {
-        final output = await CascadeRunner(ml, runner).recognize(ink, language);
+      if (alternatives.isNotEmpty) {
+        final output = await CascadeRunner(
+          ml,
+          alternatives,
+          manual: manual,
+        ).recognize(ink, language);
         return EvaluationRow(
           sample: sample,
           model: model,
-          format: output.runner.format,
+          format: runner.format,
           candidates: output.candidates,
           latencyMs: output.latencyMs,
-          detail: output.detail,
+          status: output.candidates.isEmpty ? 'Error' : 'OK',
+          cascadeReason: output.reason,
+          stages: output.stages,
+          detail: [
+            if (output.reason != null) output.reason!,
+            for (final stage in output.stages)
+              if (stage.error != null) '${stage.model}: ${stage.error}',
+          ].join('\n'),
         );
       }
-      final watch = Stopwatch()..start();
       final candidates = await runner.recognize(ink, language: language);
+      if (candidates.isEmpty || candidates.first.text.trim().isEmpty) {
+        throw const FormatException('El modelo no produjo una lectura.');
+      }
       return EvaluationRow(
         sample: sample,
         model: model,
         format: runner.format,
-        candidates: candidates,
-        latencyMs:
-            candidates.firstOrNull?.latencyMs ?? watch.elapsedMilliseconds,
+        candidates: candidates
+            .map((candidate) => candidate.fromRunner(runner))
+            .toList(),
+        latencyMs: watch.elapsedMilliseconds,
       );
-    } catch (error) {
-      final detail = error is PlatformException
-          ? '${error.code}: ${error.message ?? ''}'
-          : error.toString();
-      final status = error is ModelUnavailable || error is UnimplementedError
-          ? 'No disponible'
-          : 'Error';
+    } catch (error, stack) {
       return EvaluationRow(
         sample: sample,
         model: model,
         format: runner.format,
-        status: status,
-        detail: detail,
+        status: recognitionStatus(error),
+        detail: '$error\n$stack',
+        latencyMs: watch.elapsedMilliseconds,
+        tokenIds: error is GenerationFailure ? error.ids : null,
       );
     }
   }
