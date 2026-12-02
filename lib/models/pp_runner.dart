@@ -6,6 +6,7 @@ import 'tokenizer.dart';
 class PpRunner extends ModelRunner {
   PpRunner(this.requireFiles);
   final Future<({String weights, String tokenizer})> Function() requireFiles;
+  PpImageProfile profile = PpImageProfile.paddle;
   OnnxSession? _session;
   ByteLevelTokenizer? _tokenizer;
 
@@ -47,7 +48,12 @@ class PpRunner extends ModelRunner {
     final session = _session!;
     final tokenizer = _tokenizer!;
     final watch = Stopwatch()..start();
-    final pixels = await imageTensor(strokes, pp: true, timingsMs: timings);
+    final pixels = await imageTensor(
+      strokes,
+      pp: true,
+      timingsMs: timings,
+      ppProfile: profile,
+    );
     final input = await OnnxTensor.create(pixels, 'float32', [
       1,
       1,

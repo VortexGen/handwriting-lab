@@ -492,6 +492,24 @@ class _LabScreenState extends State<LabScreen> {
           ],
           onChanged: disabled ? null : (flow) => setState(() => _flow = flow!),
         ),
+        if ([
+          Flow.pp,
+          Flow.cascade,
+          Flow.cascadeBoth,
+          Flow.manual,
+          Flow.all,
+        ].contains(_flow))
+          DropdownButtonFormField<PpImageProfile>(
+            initialValue: _benchmark.ppProfile,
+            decoration: const InputDecoration(labelText: 'Preprocesamiento PP'),
+            items: [
+              for (final profile in PpImageProfile.values)
+                DropdownMenuItem(value: profile, child: Text(profile.label)),
+            ],
+            onChanged: disabled
+                ? null
+                : (profile) => setState(() => _benchmark.ppProfile = profile!),
+          ),
         if (_flow.usesCascade || _flow == Flow.all) ...[
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(

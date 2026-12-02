@@ -44,8 +44,12 @@ void main() {
       } finally {
         image.dispose();
       }
-      for (final (name, pp) in [('pp', true), ('trocr', false)]) {
-        final values = await imageTensor(strokes, pp: pp);
+      for (final (name, pp, profile) in [
+        ('pp', true, PpImageProfile.original),
+        ('pp-paddle', true, PpImageProfile.paddle),
+        ('trocr', false, PpImageProfile.original),
+      ]) {
+        final values = await imageTensor(strokes, pp: pp, ppProfile: profile);
         final bytes = ByteData(values.length * 4);
         for (var i = 0; i < values.length; i++) {
           bytes.setFloat32(i * 4, values[i], Endian.little);
@@ -53,6 +57,20 @@ void main() {
         await File(
           '${output.path}/$name.f32',
         ).writeAsBytes(bytes.buffer.asUint8List());
+        final expected = Platform.environment['LAB_PP_EXPECTED_TENSOR'];
+        if (name == 'pp-paddle' && expected != null) {
+          final reference = ByteData.sublistView(
+            await File(expected).readAsBytes(),
+          );
+          expect(reference.lengthInBytes, bytes.lengthInBytes);
+          var maxError = 0.0;
+          for (var i = 0; i < values.length; i++) {
+            final delta =
+                (values[i] - reference.getFloat32(i * 4, Endian.little)).abs();
+            if (delta > maxError) maxError = delta;
+          }
+          expect(maxError, lessThan(1e-6));
+        }
       }
     },
     skip: directory == null,

@@ -59,6 +59,10 @@ class Benchmark {
     }),
   };
 
+  PpImageProfile get ppProfile => (_runners['pp']! as PpRunner).profile;
+  set ppProfile(PpImageProfile value) =>
+      (_runners['pp']! as PpRunner).profile = value;
+
   List<Trial> plan(Flow flow, String cascadeLanguage) {
     Trial single(
       ModelRunner runner, {
@@ -132,6 +136,10 @@ class Benchmark {
         model: model,
         format: runner.format,
         status: 'Sin trazos',
+        profile:
+            runner is PpRunner || alternatives.any((model) => model is PpRunner)
+            ? ppProfile.name
+            : 'original',
       );
     }
     final watch = Stopwatch()..start();
@@ -150,6 +158,9 @@ class Benchmark {
           latencyMs: output.latencyMs,
           status: output.candidates.isEmpty ? 'Error' : 'OK',
           cascadeReason: output.reason,
+          profile: alternatives.any((model) => model is PpRunner)
+              ? ppProfile.name
+              : 'original',
           stages: output.stages,
           detail: [
             if (output.reason != null) output.reason!,
@@ -166,6 +177,7 @@ class Benchmark {
         sample: sample,
         model: model,
         format: runner.format,
+        profile: runner is PpRunner ? ppProfile.name : 'original',
         candidates: candidates
             .map((candidate) => candidate.fromRunner(runner))
             .toList(),
@@ -177,6 +189,7 @@ class Benchmark {
         model: model,
         format: runner.format,
         status: recognitionStatus(error),
+        profile: runner is PpRunner ? ppProfile.name : 'original',
         detail: '$error\n$stack',
         latencyMs: watch.elapsedMilliseconds,
         tokenIds: error is GenerationFailure ? error.ids : null,

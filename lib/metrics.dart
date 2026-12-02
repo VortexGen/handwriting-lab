@@ -42,6 +42,7 @@ class EvaluationRow {
     required this.format,
     this.candidates = const [],
     this.status = 'OK',
+    this.profile = 'original',
     this.latencyMs,
     this.detail,
     this.tokenIds,
@@ -49,7 +50,7 @@ class EvaluationRow {
     this.stages = const [],
   });
   final GoldenCase? sample;
-  final String model, status;
+  final String model, status, profile;
   final OutputFormat format;
   final List<ModelResult> candidates;
   final int? latencyMs;
@@ -141,7 +142,10 @@ class EvaluationRow {
       'runtime_android_fijado': '1.32.0',
     },
     'PP-FormulaNet-S v2' => {
-      'checkpoint': 'Exportación histórica sin revisión verificada',
+      'checkpoint':
+          'PaddlePaddle/PP-FormulaNet-S@0572450e501be9eb1b1cdb7e00fccf4b22fab4df',
+      'exportacion':
+          'VortexGen/ink-formula-lab@6c53480f17aab89e75e63d9116ed49b06c635d61',
       'sha256': ModelBundle.ppHashes,
       'backend': 'CPU',
       'runtime_android_fijado': '1.32.0',
@@ -154,7 +158,7 @@ class EvaluationRow {
     'categoria': sample?.category,
     'modelo': model,
     'manifiesto_esperado': _modelMetadata(model),
-    'perfil': 'original',
+    'perfil': profile,
     'sistema': Platform.operatingSystemVersion,
     'version_app': '1.0.0+1',
     'commit': const String.fromEnvironment(
@@ -193,6 +197,9 @@ class EvaluationRow {
           'texto': candidate.text,
           'modelo': candidate.source ?? model,
           'formato': (candidate.format ?? format).name,
+          'perfil': candidate.source == 'PP-FormulaNet-S v2'
+              ? profile
+              : 'original',
           'puntuacion_motor': candidate.confidence,
           'latencia_ms': candidate.latencyMs,
           'fases_ms': candidate.timingsMs,

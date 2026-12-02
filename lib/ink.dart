@@ -1,6 +1,9 @@
+import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+
+import 'pp_image.dart';
 
 class InkPoint {
   const InkPoint(
@@ -94,6 +97,14 @@ void paintInk(ui.Canvas canvas, List<Stroke> strokes, ui.Color color) {
 
 const imageSide = 384;
 
+enum PpImageProfile {
+  paddle('PaddleX'),
+  original('Original');
+
+  const PpImageProfile(this.label);
+  final String label;
+}
+
 Future<ui.Image> renderInk(List<Stroke> strokes) async {
   ui.Rect? bounds;
   for (final point in strokes.expand((stroke) => stroke)) {
@@ -129,6 +140,7 @@ Future<Float32List> imageTensor(
   List<Stroke> strokes, {
   required bool pp,
   Map<String, double>? timingsMs,
+  PpImageProfile ppProfile = PpImageProfile.original,
 }) async {
   final watch = Stopwatch()..start();
   final image = await renderInk(strokes);
@@ -138,10 +150,18 @@ Future<Float32List> imageTensor(
     final rgba = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
     const pixels = imageSide * imageSide;
     final values = Float32List(pixels * (pp ? 1 : 3));
+    Uint8List? prepared;
+    if (pp && ppProfile == PpImageProfile.paddle) {
+      final grayscale = Uint8List(pixels);
+      for (var i = 0; i < pixels; i++) {
+        grayscale[i] = rgba.getUint8(i * 4);
+      }
+      prepared = await Isolate.run(() => preparePpRaster(grayscale, imageSide));
+    }
     for (var i = 0; i < pixels; i++) {
       final gray = rgba.getUint8(i * 4);
       if (pp) {
-        values[i] = normalizePpPixel(255 - gray);
+        values[i] = normalizePpPixel(prepared?[i] ?? (255 - gray));
       } else {
         final value = gray / 127.5 - 1;
         values[i] = value;
