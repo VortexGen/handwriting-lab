@@ -33,18 +33,17 @@ desactiva Wi‑Fi y datos móviles para comprobar la inferencia sin conexión.
 Los archivos instalados se comprueban contra los tamaños y SHA‑256 fijados en
 `ModelBundle`. El tokenizer histórico de PP se puede reconstruir desde la
 configuración oficial con `tools/pp_tokenizer.py`. La auditoría registra cómo
-se identificó el archivo ONNX histórico y qué falta verificar.
+se reconstruyó el archivo ONNX histórico y cómo comprobar su SHA‑256.
 
 En desarrollo puedes usar `--dart-define=PP_MODEL_DIR=/ruta` o
 `--dart-define=TROCR_MODEL_DIR=/ruta`. Las rutas corresponden al dispositivo
 y deben ser legibles por la app. Registra el código evaluado con
 `--dart-define=LAB_COMMIT=$(git rev-parse HEAD)` al compilar.
 
-Para PP se rasterizan los trazos oscuros sobre blanco. Se ajusta el encuadre a las
-marcas con su grosor, se escala el lado mayor a 384 y se centra el dibujo. Después
-se invierte la escala de grises (tinta blanca sobre fondo negro) y se aplica
-`(px / 255 - 0.7931) / 0.1738`, con forma `[1,1,384,384]`. TrOCR usa el dibujo
-en negro sobre blanco y tres canales.
+PP usa el perfil **PaddleX** de forma predeterminada. Parte del raster de trazos
+negros sobre blanco, recorta por intensidad, ajusta la escala, rellena en negro y
+normaliza a `[1,1,384,384]`. **Original** conserva el perfil anterior que invertía
+el raster. TrOCR usa tres canales sin invertir el raster.
 
 Un modelo ausente o incompatible produce una fila con su motivo. Puedes consultar el
 detalle nativo y la pila de error, si existen, tocando **Estado**. El procesamiento continúa
