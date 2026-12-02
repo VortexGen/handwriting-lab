@@ -85,4 +85,25 @@ void main() {
     },
     skip: bundle == null || report == null,
   );
+  final ppTokenizer = Platform.environment['LAB_PP_TOKENIZER'];
+  final ppReport = Platform.environment['LAB_PP_TOKENIZER_REPORT'];
+  test(
+    'Dart matches Python on the recovered historical PP tokenizer',
+    () async {
+      final tokenizer = await ByteLevelTokenizer.load(ppTokenizer!);
+      final reference = jsonDecode(await File(ppReport!).readAsString()) as Map;
+      for (final run in (reference['runs'] as List).cast<Map>()) {
+        expect(
+          tokenizer.decodeGeneration(
+            (run['tokens'] as List).cast<int>(),
+            leadingToken: reference['bos'] as int,
+            eos: reference['eos'] as int,
+            pad: reference['pad'] as int,
+          ),
+          run['text'],
+        );
+      }
+    },
+    skip: ppTokenizer == null || ppReport == null,
+  );
 }

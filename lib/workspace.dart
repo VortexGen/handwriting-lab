@@ -56,6 +56,13 @@ enum ModelBundle {
     }
   }
 
+  static const ppHashes = {
+    'model.onnx':
+        'b44b1112caaa45609cc1b2abdb495b976e846cf20ec65306ccbb64a05bf7b18d',
+    'tokenizer.json':
+        '5f25bb5f4f4ebc32b18a600406be5c52329e4e265df56d6c2f2313b507d274d7',
+  };
+
   static const trocrRevision = 'cdc13b093c439bb894fd11d8bbd8d237ed16a257';
   static const trocrHashes = {
     'encoder_model.onnx':
@@ -67,11 +74,9 @@ enum ModelBundle {
   };
 
   Future<void> _verifyDigest(File file, String name) async {
-    final expected = this == trocr ? trocrHashes[name] : null;
-    final prefix = this == pp && name == 'model.onnx' ? 'b44b1112' : null;
-    if (expected == null && prefix == null) return;
+    final expected = (this == trocr ? trocrHashes : ppHashes)[name];
     final hash = (await sha256.bind(file.openRead()).first).toString();
-    if (expected != null ? hash != expected : !hash.startsWith(prefix!)) {
+    if (hash != expected) {
       throw FormatException('SHA-256 inesperado para $name: $hash.');
     }
   }

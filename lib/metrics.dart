@@ -141,7 +141,7 @@ class EvaluationRow {
     },
     'PP-FormulaNet-S v2' => {
       'checkpoint': 'Exportación histórica sin revisión verificada',
-      'sha256_prefijo': 'b44b1112',
+      'sha256': ModelBundle.ppHashes,
       'backend': 'CPU',
       'runtime_android_fijado': '1.28.0',
     },
