@@ -1,0 +1,22 @@
+name: handwriting_lab
+description: Banco de pruebas de reconocimiento de escritura a mano.
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: '>=3.12.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  google_mlkit_digital_ink_recognition: 0.14.2
+  flutter_onnxruntime: 1.10.0
+  file_picker: 10.3.10
+  path_provider: ^2.1.5
+  crypto: ^3.0.6
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/golden-set.json

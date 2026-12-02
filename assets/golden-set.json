@@ -1,0 +1,224 @@
+{
+  "cases": [
+    {
+      "category": "units",
+      "confusion": "Unidad compuesta Nm. Mide únicamente la transcripción.",
+      "expected": "math",
+      "ground_truth_latex": "200\\ \\mathrm{Nm}",
+      "ground_truth_text": "200 Nm",
+      "id": "G01",
+      "write": "200 Nm"
+    },
+    {
+      "category": "operators",
+      "confusion": "Hoy sale xxl-y: + leido como x, 1 como l.",
+      "expected": "math",
+      "ground_truth_latex": "x+1-y",
+      "ground_truth_text": "x+1-y",
+      "id": "G02",
+      "write": "x + 1 - y"
+    },
+    {
+      "category": "power",
+      "confusion": "Hoy sale 29^(15) * 2: 0 leido como 9.",
+      "expected": "math",
+      "ground_truth_latex": "20^{15}\\times 2",
+      "ground_truth_text": "20^(15) * 2",
+      "id": "G03",
+      "write": "20^15 x 2"
+    },
+    {
+      "category": "text_es",
+      "confusion": "Hoy sale 'aqui procedo a multiplica', falta la r final. Probar en-US vs es-MX.",
+      "expected": "text",
+      "ground_truth_latex": "",
+      "ground_truth_text": "aqui procedo a multiplicar",
+      "id": "G04",
+      "write": "aqui procedo a multiplicar"
+    },
+    {
+      "category": "digits",
+      "confusion": "0/9, 6/8, 1/l en digitos.",
+      "expected": "math",
+      "ground_truth_latex": "109+806",
+      "ground_truth_text": "109+806",
+      "id": "G05",
+      "write": "109 + 806"
+    },
+    {
+      "category": "digits",
+      "confusion": "5/S, 8/6, 6/8.",
+      "expected": "math",
+      "ground_truth_latex": "5+8-6",
+      "ground_truth_text": "5+8-6",
+      "id": "G06",
+      "write": "5 + 8 - 6"
+    },
+    {
+      "category": "operators",
+      "confusion": "x como variable vs x como multiplicacion.",
+      "expected": "math",
+      "ground_truth_latex": "3\\times 4",
+      "ground_truth_text": "3 * 4",
+      "id": "G07",
+      "write": "3 x 4"
+    },
+    {
+      "category": "operators",
+      "confusion": "Division lineal vs fraccion.",
+      "expected": "math",
+      "ground_truth_latex": "\\frac{12}{3}",
+      "ground_truth_text": "12/3",
+      "id": "G08",
+      "write": "12 / 3"
+    },
+    {
+      "category": "fraction",
+      "confusion": "Fracciones con barra horizontal.",
+      "expected": "math",
+      "ground_truth_latex": "\\frac{1}{2}+\\frac{1}{3}",
+      "ground_truth_text": "1/2+1/3",
+      "id": "G09",
+      "write": "1/2 + 1/3"
+    },
+    {
+      "category": "power",
+      "confusion": "Superindice: 2 arriba, no al lado.",
+      "expected": "math",
+      "ground_truth_latex": "x^{2}+2x",
+      "ground_truth_text": "x^2+2x",
+      "id": "G10",
+      "write": "x^2 + 2x"
+    },
+    {
+      "category": "root",
+      "confusion": "Radical, el trazo largo del sqrt.",
+      "expected": "math",
+      "ground_truth_latex": "\\sqrt{16}",
+      "ground_truth_text": "sqrt(16)",
+      "id": "G11",
+      "write": "sqrt(16)"
+    },
+    {
+      "category": "function",
+      "confusion": "Nombres de funcion de varias letras, no variables sueltas.",
+      "expected": "math",
+      "ground_truth_latex": "\\sin(x)+\\cos(x)",
+      "ground_truth_text": "sin(x)+cos(x)",
+      "id": "G12",
+      "write": "sin(x) + cos(x)"
+    },
+    {
+      "category": "function",
+      "confusion": "log vs 109, l vs 1.",
+      "expected": "math",
+      "ground_truth_latex": "\\log(100)",
+      "ground_truth_text": "log(100)",
+      "id": "G13",
+      "write": "log(100)"
+    },
+    {
+      "category": "greek",
+      "confusion": "pi escrita a mano vs n, vs p.",
+      "expected": "math",
+      "ground_truth_latex": "\\pi r^{2}",
+      "ground_truth_text": "pi*r^2",
+      "id": "G14",
+      "write": "pi * r^2"
+    },
+    {
+      "category": "integral",
+      "confusion": "Integral con dx, simbolo largo.",
+      "expected": "math",
+      "ground_truth_latex": "\\int x^{2}\\,dx",
+      "ground_truth_text": "int x^2 dx",
+      "id": "G15",
+      "write": "integral de x^2 dx"
+    },
+    {
+      "category": "sum",
+      "confusion": "Sumatoria con limites arriba/abajo.",
+      "expected": "math",
+      "ground_truth_latex": "\\sum_{n=1}^{10} n",
+      "ground_truth_text": "sum(n=1..10) n",
+      "id": "G16",
+      "write": "suma de 1 a 10 de n"
+    },
+    {
+      "category": "units",
+      "confusion": "Numero + unidad con espacio.",
+      "expected": "math",
+      "ground_truth_latex": "5\\ \\mathrm{kg}",
+      "ground_truth_text": "5 kg",
+      "id": "G17",
+      "write": "5 kg"
+    },
+    {
+      "category": "units",
+      "confusion": "Unidad compuesta con barra.",
+      "expected": "math",
+      "ground_truth_latex": "10\\ \\mathrm{m/s}",
+      "ground_truth_text": "10 m/s",
+      "id": "G18",
+      "write": "10 m/s"
+    },
+    {
+      "category": "units",
+      "confusion": "Decimal con punto, k minuscula + W mayuscula.",
+      "expected": "math",
+      "ground_truth_latex": "3.5\\ \\mathrm{kW}",
+      "ground_truth_text": "3.5 kW",
+      "id": "G19",
+      "write": "3.5 kW"
+    },
+    {
+      "category": "text_es",
+      "confusion": "Texto en espanol, sin acento. Probar en-US vs es-MX.",
+      "expected": "text",
+      "ground_truth_latex": "",
+      "ground_truth_text": "calcular el area",
+      "id": "G20",
+      "write": "calcular el area"
+    },
+    {
+      "category": "text_es",
+      "confusion": "Texto en espanol, dos palabras.",
+      "expected": "text",
+      "ground_truth_latex": "",
+      "ground_truth_text": "resultado final",
+      "id": "G21",
+      "write": "resultado final"
+    },
+    {
+      "category": "mixed",
+      "confusion": "Mixto texto + mate en la misma linea. Lo mas dificil del hibrido.",
+      "expected": "mixed",
+      "ground_truth_latex": "x=5",
+      "ground_truth_text": "aqui x = 5",
+      "id": "G22",
+      "write": "aqui x = 5"
+    },
+    {
+      "category": "variables",
+      "confusion": "Variables de una letra, a/b/c.",
+      "expected": "math",
+      "ground_truth_latex": "a+b=c",
+      "ground_truth_text": "a+b=c",
+      "id": "G23",
+      "write": "a + b = c"
+    },
+    {
+      "category": "power",
+      "confusion": "Potencia de dos digitos en el exponente.",
+      "expected": "math",
+      "ground_truth_latex": "2^{10}",
+      "ground_truth_text": "2^10",
+      "id": "G24",
+      "write": "2^10"
+    }
+  ],
+  "created": "2026-12-02",
+  "instructions": "Escribe cada caso tal como dice `write`, con tu letra normal, sin esforzarte en escribir bonito. Guarda los trazos por caso. `ground_truth_latex` es lo que el modelo DEBE devolver. `ground_truth_text` es la lectura en texto plano cuando aplica. No corrijas tu letra para ayudar al modelo.",
+  "name": "handwriting-lab golden set v1",
+  "source": "Capturas de escritura con S Pen y casos para cubrir confusiones conocidas"
+}
