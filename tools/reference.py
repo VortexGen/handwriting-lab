@@ -139,7 +139,11 @@ def main():
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--max-tokens", type=int, default=128)
     parser.add_argument("--tensor", type=Path, help="Compare a Flutter little-endian float32 tensor")
+    parser.add_argument("--feed-tensor", type=Path,
+                        help="Feed a legacy Flutter little-endian float32 tensor to pp-onnx")
     args = parser.parse_args()
+    if args.feed_tensor and args.model != "pp-onnx":
+        parser.error("--feed-tensor is only for pp-onnx")
     if min(args.repeats, args.max_tokens, args.threads) < 1:
         parser.error("threads, repeats and max-tokens must be positive")
     if args.model != "pp-official-preprocess" and not args.bundle:
@@ -166,6 +170,10 @@ def main():
             path = args.bundle / "model.onnx"
             report["models"] = [inspect(path)]
             runtime = session(path, args.threads)
+            if args.feed_tensor:
+                tensor = np.fromfile(args.feed_tensor, dtype="<f4").reshape(tensor.shape)
+                report["fed_tensor"] = stats(tensor)
+                np.save(args.output / "fed_tensor.npy", tensor)
             input_name, = [item.name for item in runtime.get_inputs()]
             report["runs"] = []
             for _ in range(args.repeats):
